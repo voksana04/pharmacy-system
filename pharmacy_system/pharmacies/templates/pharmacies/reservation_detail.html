@@ -11,7 +11,7 @@
         <dl class="reservation-data">
             <div><dt>Номер бронювання</dt><dd class="reservation-number">{{ reservation.reservation_number }}</dd></div>
             <div><dt>Строк дії</dt><dd><time datetime="{{ reservation.expires_at|date:'c' }}">{{ reservation.expires_at|date:"d.m.Y, H:i" }}</time></dd></div>
-            <div><dt>Статус</dt><dd>{{ status.label }}</dd></div>
+            <div><dt>Статус</dt><dd><span class="badge badge--{{ status.value }}">{{ status.label }}</span></dd></div>
             <div><dt>Аптека</dt><dd>{{ reservation.branch.name }}<span class="address">{{ reservation.branch.address }}</span></dd></div>
             {% if medicine %}
                 <div><dt>Препарат</dt><dd>{{ medicine.name }} {{ medicine.strength }} · {{ quantity }} упак.</dd></div>

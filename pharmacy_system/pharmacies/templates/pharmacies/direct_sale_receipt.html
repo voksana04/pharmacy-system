@@ -8,17 +8,19 @@
             <h2>{{ receipt.branch.name }}</h2>
             <p><time datetime="{{ receipt.sold_at|date:'c' }}">{{ receipt.sold_at|date:"d.m.Y, H:i" }}</time></p>
         </div>
-        <table aria-label="Позиції чека">
-            <thead><tr><th scope="col">Препарат і партія</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr></thead>
-            <tbody>
-                {% for line in lines %}
-                    <tr>
-                        <th scope="row">{{ line.stock.batch.medicine }}<span class="address">Партія {{ line.stock.batch.batch_number }}</span></th>
-                        <td>{{ line.quantity }}</td><td class="price">{{ line.unit_price|floatformat:2 }}&nbsp;грн</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="wide-table" tabindex="0">
+            <table aria-label="Позиції чека">
+                <thead><tr><th scope="col">Препарат і партія</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr></thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <th scope="row">{{ line.stock.batch.medicine }}<span class="address">Партія {{ line.stock.batch.batch_number }}</span></th>
+                            <td>{{ line.quantity }}</td><td class="price">{{ line.unit_price|floatformat:2 }}&nbsp;грн</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% include "pharmacies/receipt_totals.html" %}
         {% if prescription %}
             <div class="desk-footer">

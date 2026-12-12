@@ -1,15 +1,13 @@
 {% extends "pharmacies/base.html" %}
 {% block title %}Робоче місце фармацевта{% endblock %}
 {% block content %}
-    <h1>Робоче місце фармацевта</h1>
-    <div class="desk-account">
-        <p><strong>{{ employee.branch.name }}</strong><span class="address">{{ employee.name }}</span></p>
-        <form method="post" action="{% url 'pharmacist-logout' %}">
-            {% csrf_token %}
-            <button class="action-button secondary" type="submit">Вийти</button>
-        </form>
+    <div class="page-heading">
+        <div>
+            <h1>Робоче місце фармацевта</h1>
+            <p>Знайди бронювання своєї аптеки або оформи продаж.</p>
+        </div>
+        <div class="page-actions"><a class="action-button button-link" href="{% url 'direct-sale' %}">Новий продаж</a></div>
     </div>
-    <p><a class="action-button button-link" href="{% url 'direct-sale' %}">Новий продаж</a></p>
     <form class="search-form" method="get" action="{% url 'pharmacist-desk' %}" role="search">
         <label for="reservation-search">Номер бронювання</label>
         <div class="search-controls">
@@ -23,30 +21,32 @@
         <section class="medicine" aria-labelledby="desk-reservation-title">
             <div class="medicine-heading">
                 <h2 id="desk-reservation-title">Бронювання {{ reservation.reservation_number }}</h2>
-                <p>{{ status.label }} · Строк дії до {{ reservation.expires_at|date:"d.m.Y, H:i" }}</p>
+                <p><span class="badge badge--{{ status.value }}">{{ status.label }}</span> · Строк дії до {{ reservation.expires_at|date:"d.m.Y, H:i" }}</p>
                 {% if reservation.external_order_number %}<p>Онлайн-замовлення {{ reservation.external_order_number }}</p>{% endif %}
                 {% if receipt %}
                     <h3 class="receipt-heading">Чек {{ receipt.receipt_number }}</h3>
                     <p>{{ receipt.sold_at|date:"d.m.Y, H:i" }}</p>
                 {% endif %}
             </div>
-            <table aria-label="{% if receipt %}Позиції чека{% else %}Позиції бронювання{% endif %}">
-                <thead>
-                    <tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr>
-                </thead>
-                <tbody>
-                    {% for line in lines %}
-                        <tr>
-                            <th scope="row">
-                                {{ line.stock.batch.medicine }}
-                                <span class="address">Партія {{ line.stock.batch.batch_number }}</span>
-                            </th>
-                            <td>{{ line.quantity }}</td>
-                            <td class="price">{% if receipt %}{{ line.unit_price|floatformat:2 }}{% else %}{{ line.quoted_unit_price|floatformat:2 }}{% endif %}&nbsp;грн</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="wide-table" tabindex="0">
+                <table aria-label="{% if receipt %}Позиції чека{% else %}Позиції бронювання{% endif %}">
+                    <thead>
+                        <tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for line in lines %}
+                            <tr>
+                                <th scope="row">
+                                    {{ line.stock.batch.medicine }}
+                                    <span class="address">Партія {{ line.stock.batch.batch_number }}</span>
+                                </th>
+                                <td>{{ line.quantity }}</td>
+                                <td class="price">{% if receipt %}{{ line.unit_price|floatformat:2 }}{% else %}{{ line.quoted_unit_price|floatformat:2 }}{% endif %}&nbsp;грн</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% if prescription %}
                 <div class="desk-footer">
                     <p><strong>Е-рецепт {{ prescription.prescription_number }}</strong></p>
@@ -66,14 +66,10 @@
                     {% csrf_token %}
                     <div class="form-columns">
                         <div class="login-field">
-                            {{ prescription_form.prescription_number.label_tag }}
-                            {{ prescription_form.prescription_number }}
-                            {{ prescription_form.prescription_number.errors }}
+                            {% include "pharmacies/includes/field.html" with field=prescription_form.prescription_number only %}
                         </div>
                         <div class="login-field">
-                            {{ prescription_form.redemption_code.label_tag }}
-                            {{ prescription_form.redemption_code }}
-                            {{ prescription_form.redemption_code.errors }}
+                            {% include "pharmacies/includes/field.html" with field=prescription_form.redemption_code only %}
                         </div>
                     </div>
                     <button class="action-button secondary verify-prescription-button" type="submit">Перевірити е-рецепт</button>
@@ -111,10 +107,12 @@
                 {% for item in open_reservations %}
                     <li>
                         <a class="reserve-link" href="{% url 'pharmacist-desk' %}?number={{ item.reservation_number|urlencode }}">{{ item.reservation_number }}</a>
-                        <span>{{ item.get_status_display }} · до {{ item.expires_at|date:"d.m.Y, H:i" }}</span>
+                        <span><span class="badge badge--{{ item.status }}">{{ item.get_status_display }}</span> · до {{ item.expires_at|date:"d.m.Y, H:i" }}</span>
                     </li>
                 {% endfor %}
             </ul>
         </section>
+    {% else %}
+        <p class="empty-state">У цій аптеці поки немає чинних бронювань.</p>
     {% endif %}
 {% endblock %}

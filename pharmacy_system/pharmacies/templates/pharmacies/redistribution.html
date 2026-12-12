@@ -1,28 +1,25 @@
 {% extends "pharmacies/base.html" %}
 {% block title %}Рекомендації з перерозподілу{% endblock %}
 {% block content %}
-    <h1>Рекомендації з перерозподілу</h1>
-    <div class="desk-account">
-        <p><strong>Менеджер мережі</strong><span class="address">{{ employee.name }}</span></p>
-        <form method="post" action="{% url 'pharmacist-logout' %}">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{% url 'redistribution-login' %}">
-            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
-        </form>
-    </div>
-    <form method="get" class="search-form">
-        <div class="form-columns">
-            <div class="login-field">{{ form.medicine.label_tag }}{{ form.medicine }}{{ form.medicine.errors }}</div>
-            <div class="login-field">{{ form.minimum.label_tag }}{{ form.minimum }}{{ form.minimum.errors }}</div>
+    <div class="page-heading">
+        <div>
+            <h1>Рекомендації з перерозподілу</h1>
+            <p>Обери препарат і мінімальний запас, щоб зіставити дефіцит та надлишок у філіях.</p>
         </div>
-        <button class="action-button" type="submit">Розрахувати рекомендацію</button>
+        <div class="page-actions"><button class="action-button" form="redistribution-filters" type="submit">Розрахувати рекомендацію</button></div>
+    </div>
+    <form id="redistribution-filters" method="get" class="search-form">
+        <div class="form-columns">
+            <div class="login-field">{% include "pharmacies/includes/field.html" with field=form.medicine only %}</div>
+            <div class="login-field">{% include "pharmacies/includes/field.html" with field=form.minimum only %}</div>
+        </div>
     </form>
 
     {% if medicine %}
         <section class="medicine" aria-labelledby="redistribution-options-title">
             <div class="medicine-heading"><h2 id="redistribution-options-title">Можливі переміщення</h2><p>{{ medicine }}</p></div>
             {% if recommendations %}
-                <div class="wide-table">
+                <div class="wide-table" tabindex="0">
                     <table>
                         <thead><tr><th scope="col">Звідки</th><th scope="col">Куди</th><th scope="col">Упаковок</th></tr></thead>
                         <tbody>
@@ -39,7 +36,7 @@
         </section>
         <section class="medicine" aria-labelledby="redistribution-balances-title">
             <div class="medicine-heading"><h2 id="redistribution-balances-title">Запаси за аптеками</h2><p>Усі кількості в упаковках.</p></div>
-            <div class="wide-table">
+            <div class="wide-table" tabindex="0">
                 <table>
                     <thead>
                         <tr><th scope="col">Аптека</th><th scope="col">Доступно</th><th scope="col">Погоджено до отримання</th><th scope="col">Дефіцит до покриття</th><th scope="col">Доступний надлишок</th></tr>
@@ -53,4 +50,11 @@
             </div>
         </section>
     {% endif %}
+{% endblock %}
+{% block section_return %}
+    <form method="post" action="{% url 'pharmacist-logout' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'redistribution-login' %}">
+        <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+    </form>
 {% endblock %}

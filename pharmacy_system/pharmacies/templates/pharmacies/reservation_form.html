@@ -12,9 +12,7 @@
             {{ form.ticket }}
             {{ form.non_field_errors }}
             {{ form.ticket.errors }}
-            {{ form.quantity.label_tag }}
-            {{ form.quantity }}
-            {{ form.quantity.errors }}
+            {% include "pharmacies/includes/field.html" with field=form.quantity only %}
             <button class="action-button" type="submit">Підтвердити бронювання</button>
         </form>
     </section>

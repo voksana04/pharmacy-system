@@ -1,25 +1,23 @@
 {% extends "pharmacies/base.html" %}
 {% block title %}Зведені продажі{% endblock %}
 {% block content %}
-    <h1>Зведені продажі</h1>
-    <div class="desk-account">
-        <p><strong>Менеджер мережі</strong><span class="address">{{ employee.name }}</span></p>
-        <form method="post" action="{% url 'pharmacist-logout' %}">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{% url 'sales-report-login' %}">
-            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
-        </form>
+    <div class="page-heading">
+        <div>
+            <h1>Зведені продажі</h1>
+            <p>Обери період і філії, щоб переглянути кількість чеків та виручку.</p>
+        </div>
+        <div class="page-actions"><button class="action-button" form="sales-report-filters" type="submit">Показати звіт</button></div>
     </div>
-    <form method="get" class="search-form">
+    <form id="sales-report-filters" method="get" class="search-form">
         {{ form.non_field_errors }}
         <fieldset class="procurement-choices">
             <legend>Період продажів</legend>
             <div class="form-columns">
                 <div class="login-field">
-                    {{ form.date_from.label_tag }}{{ form.date_from }}{{ form.date_from.errors }}
+                    {% include "pharmacies/includes/field.html" with field=form.date_from only %}
                 </div>
                 <div class="login-field">
-                    {{ form.date_to.label_tag }}{{ form.date_to }}{{ form.date_to.errors }}
+                    {% include "pharmacies/includes/field.html" with field=form.date_to only %}
                 </div>
             </div>
         </fieldset>
@@ -29,7 +27,6 @@
             {{ form.branches.errors }}
             {{ form.branches }}
         </fieldset>
-        <button class="action-button" type="submit">Показати звіт</button>
     </form>
 
     {% if rows %}
@@ -38,7 +35,7 @@
                 <h2 id="sales-by-branch-title">Продажі за аптеками</h2>
                 <p>{{ form.cleaned_data.date_from|date:"d.m.Y" }} — {{ form.cleaned_data.date_to|date:"d.m.Y" }}</p>
             </div>
-            <div class="wide-table">
+            <div class="wide-table" tabindex="0">
                 <table>
                     <thead><tr><th scope="col">Аптека</th><th scope="col">Кількість продажів (чеків)</th><th scope="col">Виручка, грн</th></tr></thead>
                     <tbody>
@@ -54,4 +51,11 @@
             {% if not total_count %}<p class="empty-state">За вибраний період продажів немає.</p>{% endif %}
         </section>
     {% endif %}
+{% endblock %}
+{% block section_return %}
+    <form method="post" action="{% url 'pharmacist-logout' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'sales-report-login' %}">
+        <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+    </form>
 {% endblock %}

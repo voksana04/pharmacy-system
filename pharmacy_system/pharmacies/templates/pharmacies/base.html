@@ -7,25 +7,45 @@
     <title>{% block title %}{% endblock %} — Аптечна мережа Львова</title>
     <link rel="stylesheet" href="{% static 'pharmacies/search.css' %}">
 </head>
-<body>
+<body class="app-shell">
     <header class="site-header">
         <div class="wrapper site-nav">
-            <a class="brand" href="{% url 'medicine-search' %}">Аптечна мережа Львова</a>
+            <div class="site-top">
+                <a class="brand" href="{% url 'medicine-search' %}">Аптечна мережа Львова</a>
+                {% if staff_member %}
+                    <div class="site-account">
+                        <div>
+                            <strong>{{ staff_member.name }}</strong>
+                            {% if staff_member.branch_id %}<span>{{ staff_member.branch.name }}</span>{% endif %}
+                        </div>
+                        <form method="post" action="{% url 'pharmacist-logout' %}">
+                            {% csrf_token %}
+                            <button class="account-logout" type="submit">Вийти</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
             <nav class="site-links" aria-label="Розділи системи">
-                <a class="staff-link search-nav-link" href="{% url 'medicine-search' %}">Пошук ліків</a>
-                <a class="staff-link" href="{% url 'pharmacist-desk' %}">Робоче місце фармацевта</a>
-                <a class="staff-link" href="{% url 'transfer-list' %}">Переміщення</a>
-                <a class="staff-link" href="{% url 'replenishment-list' %}">Поповнення запасів</a>
-                <a class="staff-link" href="{% url 'procurement-list' %}">Закупівлі</a>
-                <a class="staff-link" href="{% url 'sales-report' %}">Зведені продажі</a>
-                <a class="staff-link" href="{% url 'price-list' %}">Ціни</a>
-                <a class="staff-link" href="{% url 'redistribution' %}">Перерозподіл</a>
+                {% for link in section_links %}
+                    <a class="staff-link" href="{% url link.route %}"{% if link.active %} aria-current="location"{% endif %}>{{ link.label }}</a>
+                {% endfor %}
             </nav>
         </div>
     </header>
     <main class="wrapper">
         {% block content %}{% endblock %}
+        {% if show_staff_login_options %}
+            <nav class="login-options" aria-label="Вхід для інших ролей">
+                <p>Вхід для інших ролей</p>
+                <div class="page-links">
+                    <a href="{% url 'replenishment-login' %}">Завідувач аптеки</a>
+                    <a href="{% url 'procurement-login' %}">Менеджер із закупівель</a>
+                    <a href="{% url 'sales-report-login' %}">Менеджер мережі</a>
+                </div>
+            </nav>
+        {% endif %}
         <div class="section-return">{% block section_return %}{% endblock %}</div>
     </main>
+    <footer class="site-footer"><div class="wrapper">Аптечна мережа Львова</div></footer>
 </body>
 </html>

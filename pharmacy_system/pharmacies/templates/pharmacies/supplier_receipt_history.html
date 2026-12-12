@@ -1,7 +1,7 @@
 {% if receipts %}
     <section class="medicine" aria-labelledby="supplier-receipts-title">
         <div class="medicine-heading"><h2 id="supplier-receipts-title">Історія приймань</h2></div>
-        <div class="wide-table">
+        <div class="wide-table" tabindex="0">
             <table>
                 <thead><tr><th scope="col">Аптека й час</th><th scope="col">Препарат</th><th scope="col">Партія</th><th scope="col">Строк придатності</th><th scope="col">Зараховано, упак.</th></tr></thead>
                 {% for receipt in receipts %}

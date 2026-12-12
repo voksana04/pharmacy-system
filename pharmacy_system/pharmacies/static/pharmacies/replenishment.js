@@ -25,7 +25,7 @@ function showRevisionDestination(item) {
         : `За заявками потрібно ${calculated} упак.`;
 }
 
-if (calculatedDemand) {
+if (requestItems && calculatedDemand) {
     requestItems.querySelectorAll('.revision-item').forEach(showRevisionDestination);
     requestItems.addEventListener('input', (event) => {
         const item = event.target.closest('.revision-item');
@@ -35,14 +35,16 @@ if (calculatedDemand) {
     });
 }
 
-addItem.hidden = false;
-addItem.addEventListener('click', () => {
-    const index = Number(totalForms.value);
-    requestItems.insertAdjacentHTML('beforeend', emptyItem.innerHTML.replaceAll('__prefix__', String(index)));
-    totalForms.value = String(index + 1);
-    const item = requestItems.lastElementChild;
-    if (calculatedDemand) {
-        showRevisionDestination(item);
-    }
-    item.querySelector('select').focus();
-});
+if (addItem && requestItems && emptyItem && totalForms) {
+    addItem.hidden = false;
+    addItem.addEventListener('click', () => {
+        const index = Number(totalForms.value);
+        requestItems.insertAdjacentHTML('beforeend', emptyItem.innerHTML.replaceAll('__prefix__', String(index)));
+        totalForms.value = String(index + 1);
+        const item = requestItems.lastElementChild;
+        if (calculatedDemand) {
+            showRevisionDestination(item);
+        }
+        item.querySelector('select')?.focus();
+    });
+}

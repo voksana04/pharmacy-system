@@ -34,9 +34,9 @@
         <input type="hidden" name="form_token" value="{{ form_token }}">
         <div class="form-columns">
             <div class="login-field">
-                {{ form.external_order_number.label_tag }}{{ form.external_order_number }}{{ form.external_order_number.errors }}
+                {% include "pharmacies/includes/field.html" with field=form.external_order_number only %}
             </div>
-            <div class="login-field">{{ form.branch_code.label_tag }}{{ form.branch_code }}{{ form.branch_code.errors }}</div>
+            <div class="login-field">{% include "pharmacies/includes/field.html" with field=form.branch_code only %}</div>
         </div>
         <div class="login-field">
             {{ form.items.label_tag }}{{ form.items }}

@@ -1,7 +1,12 @@
 {% extends "pharmacies/base.html" %}
 {% block title %}Пошук ліків{% endblock %}
 {% block content %}
-        <h1>Пошук ліків</h1>
+        <div class="page-heading">
+            <div>
+                <h1>Пошук ліків</h1>
+                <p>Порівняй ціни й залишки у філіях та забронюй ліки в потрібній аптеці.</p>
+            </div>
+        </div>
         <form class="search-form" method="get" action="{% url 'medicine-search' %}" role="search">
             <label for="medicine-name">Назва препарату</label>
             <div class="search-controls">
@@ -10,6 +15,9 @@
                 <button type="submit">Знайти</button>
             </div>
         </form>
+        {% if not staff_member %}
+            <p class="search-help">Увійди через «Вхід для персоналу», щоб відкрити робочі розділи своєї ролі.</p>
+        {% endif %}
 
         {% if results %}
             {% for result in results %}
@@ -19,27 +27,33 @@
                         <p>{{ result.medicine.dosage_form }}, {{ result.medicine.strength }}</p>
                     </div>
                     {% if result.branches %}
-                        <table aria-labelledby="medicine-{{ result.medicine.pk }}">
-                            <thead>
-                                <tr><th scope="col">Аптека</th><th scope="col">Ціна</th><th scope="col">Доступно, упак.</th></tr>
-                            </thead>
-                            <tbody>
-                                {% for item in result.branches %}
-                                    <tr>
-                                        <th scope="row">
-                                            {{ item.branch.name }}
-                                            <span class="address">{{ item.branch.address }}</span>
-                                            {% if item.quantity %}
-                                                <a class="reserve-link" href="{% url 'reservation-create' result.medicine.pk item.branch.pk %}"
-                                                   aria-label="Забронювати {{ result.medicine.name }} — {{ item.branch.name }}">Забронювати</a>
-                                            {% endif %}
-                                        </th>
-                                        <td class="price">{{ result.medicine.current_price|floatformat:2 }}&nbsp;грн</td>
-                                        <td class="stock{% if not item.quantity %} stock-empty{% endif %}">{{ item.quantity }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                        <div class="wide-table" tabindex="0">
+                            <table class="search-results" aria-labelledby="medicine-{{ result.medicine.pk }}">
+                                <thead>
+                                    <tr><th scope="col">Аптека</th><th scope="col">Ціна</th><th scope="col">Доступно, упак.</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in result.branches %}
+                                        <tr>
+                                            <th scope="row">
+                                                {{ item.branch.name }}
+                                                <span class="address">{{ item.branch.address }}</span>
+                                                {% if item.quantity %}
+                                                    <a class="reserve-link" href="{% url 'reservation-create' result.medicine.pk item.branch.pk %}"
+                                                       aria-label="Забронювати {{ result.medicine.name }} — {{ item.branch.name }}">Забронювати</a>
+                                                {% endif %}
+                                            </th>
+                                            <td class="price">{{ result.medicine.current_price|floatformat:2 }}&nbsp;грн</td>
+                                            <td>
+                                                <span class="badge {% if not item.quantity %}badge--unavailable{% elif item.quantity <= 3 %}badge--low{% else %}badge--available{% endif %}">
+                                                    {{ item.quantity }}{% if not item.quantity %} · Немає{% elif item.quantity <= 3 %} · Мало{% else %} · Є{% endif %}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     {% else %}
                         <p class="empty-state">Довідник аптек ще порожній.</p>
                     {% endif %}
@@ -47,5 +61,7 @@
             {% endfor %}
         {% elif query %}
             <p class="empty-state" role="status">За запитом «{{ query }}» препаратів не знайдено.</p>
+        {% else %}
+            <p class="empty-state">Почни з назви препарату або введи її частину, наприклад «парацет».</p>
         {% endif %}
 {% endblock %}

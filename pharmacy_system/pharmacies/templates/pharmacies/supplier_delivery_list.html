@@ -2,34 +2,40 @@
 {% block title %}Поставки від постачальника{% endblock %}
 {% block content %}
     <a class="back-link" href="{% url 'replenishment-list' %}">← До заявок на поповнення</a>
-    <h1>Поставки від постачальника</h1>
-    <div class="desk-account">
-        <p><strong>{{ employee.branch.name }}</strong><span class="address">{{ employee.name }}</span></p>
-        <form method="post" action="{% url 'pharmacist-logout' %}">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{% url 'supplier-delivery-login' %}">
-            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
-        </form>
+    <div class="page-heading">
+        <div>
+            <h1>Поставки від постачальника</h1>
+            <p>Відкрий прийняте замовлення своєї аптеки, щоб зарахувати фактично отримані упаковки.</p>
+        </div>
     </div>
     {% if deliveries %}
         <section class="medicine" aria-label="Прийняті постачальником замовлення">
-            <table>
-                <thead><tr><th scope="col">Замовлення й версія</th><th scope="col">Час прийняття постачальником</th></tr></thead>
-                <tbody>
-                    {% for dispatch in deliveries %}
-                        <tr>
-                            <th scope="row">
-                                <a class="reserve-link" href="{% url 'supplier-delivery-detail' dispatch.version.order.order_number dispatch.version.version_number %}">
-                                    {{ dispatch.version.order.order_number }} · версія {{ dispatch.version.version_number }}
-                                </a>
-                            </th>
-                            <td><time datetime="{{ dispatch.responded_at|date:'c' }}">{{ dispatch.responded_at|date:"d.m.Y, H:i" }}</time></td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="wide-table" tabindex="0">
+                <table>
+                    <thead><tr><th scope="col">Замовлення й версія</th><th scope="col">Час прийняття постачальником</th></tr></thead>
+                    <tbody>
+                        {% for dispatch in deliveries %}
+                            <tr>
+                                <th scope="row">
+                                    <a class="reserve-link" href="{% url 'supplier-delivery-detail' dispatch.version.order.order_number dispatch.version.version_number %}">
+                                        {{ dispatch.version.order.order_number }} · версія {{ dispatch.version.version_number }}
+                                    </a>
+                                </th>
+                                <td><time datetime="{{ dispatch.responded_at|date:'c' }}">{{ dispatch.responded_at|date:"d.m.Y, H:i" }}</time></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </section>
     {% else %}
         <p class="empty-state">Для цієї аптеки ще немає замовлень, прийнятих постачальником.</p>
     {% endif %}
+{% endblock %}
+{% block section_return %}
+    <form method="post" action="{% url 'pharmacist-logout' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'supplier-delivery-login' %}">
+        <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+    </form>
 {% endblock %}

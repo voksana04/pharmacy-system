@@ -5,27 +5,29 @@
     <h1>Замовлення {{ order.order_number }}</h1>
     <section class="medicine" aria-labelledby="order-version-title">
         <div class="medicine-heading">
-            <h2 id="order-version-title">Версія {{ version.version_number }} · {{ status }}</h2>
+            <h2 id="order-version-title"><span class="badge badge--heading" data-status="{{ status }}">Версія {{ version.version_number }} · {{ status }}</span></h2>
             {% if version.submitted_at %}
                 <p>Подано <time datetime="{{ version.submitted_at|date:'c' }}">{{ version.submitted_at|date:"d.m.Y, H:i" }}</time></p>
             {% else %}
                 <p>Створено <time datetime="{{ version.created_at|date:'c' }}">{{ version.created_at|date:"d.m.Y, H:i" }}</time></p>
             {% endif %}
         </div>
-        <table aria-label="Позиції замовлення">
-            <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Планова ціна за упак.</th></tr></thead>
-            <tbody>
-                {% for line in lines %}
-                    <tr>
-                        <th scope="row">
-                            {{ line.medicine }}
-                            {% if line.additional_quantity %}<span class="address">Додатково для {{ line.additional_branch.name }} · {{ line.additional_quantity }} упак.</span>{% endif %}
-                        </th>
-                        <td>{{ line.quantity }}</td><td class="price">{{ line.planned_unit_price|floatformat:2 }}&nbsp;грн</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="wide-table" tabindex="0">
+            <table aria-label="Позиції замовлення">
+                <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Планова ціна за упак.</th></tr></thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <th scope="row">
+                                {{ line.medicine }}
+                                {% if line.additional_quantity %}<span class="address">Додатково для {{ line.additional_branch.name }} · {{ line.additional_quantity }} упак.</span>{% endif %}
+                            </th>
+                            <td>{{ line.quantity }}</td><td class="price">{{ line.planned_unit_price|floatformat:2 }}&nbsp;грн</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         <div class="desk-footer receipt-total">Планова сума <strong>{{ estimated_total|floatformat:2 }}&nbsp;грн</strong></div>
         {% if can_submit %}
             <div class="desk-footer">
@@ -85,7 +87,7 @@
     {% if allocations %}
         <section class="medicine" aria-labelledby="allocations-title">
             <div class="medicine-heading"><h2 id="allocations-title">Вихідний розрахунок за заявками</h2></div>
-            <div class="wide-table">
+            <div class="wide-table" tabindex="0">
                 <table>
                     <thead><tr><th scope="col">Аптека й заявка</th><th scope="col">Препарат</th><th scope="col">Запитано</th><th scope="col">Залишок для заявки</th><th scope="col">Розраховано</th><th scope="col">Включено</th></tr></thead>
                     <tbody>
@@ -133,31 +135,33 @@
 
     <section class="medicine" aria-labelledby="version-history-title">
         <div class="medicine-heading"><h2 id="version-history-title">Історія версій</h2></div>
-        <table>
-            <thead><tr><th scope="col">Версія</th><th scope="col">Час подання</th><th scope="col">Рішення</th></tr></thead>
-            <tbody>
-                {% for item in history %}
-                    <tr>
-                        <th scope="row"><a class="reserve-link" href="{% url 'procurement-detail' order.order_number item.version_number %}">Версія {{ item.version_number }}</a></th>
-                        <td>{% if item.submitted_at %}{{ item.submitted_at|date:"d.m.Y, H:i" }}{% else %}Чернетка{% endif %}</td>
-                        <td>
-                            {% if item.decision %}
-                                {{ item.decision.get_decision_display }}
-                                <span class="address">{{ item.decision.decided_by.name }} · {{ item.decision.recorded_at|date:"d.m.Y, H:i" }}</span>
-                                {% if item.decision.comments %}<span class="address">{{ item.decision.comments }}</span>{% endif %}
-                            {% elif item.submitted_at %}
-                                Очікує рішення
-                            {% else %}
-                                —
-                            {% endif %}
-                            {% if item.dispatch.supplier_response %}
-                                <span class="address">{{ item.dispatch.get_supplier_response_display }}{% if item.dispatch.response_note %} · {{ item.dispatch.response_note }}{% endif %}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="wide-table" tabindex="0">
+            <table>
+                <thead><tr><th scope="col">Версія</th><th scope="col">Час подання</th><th scope="col">Рішення</th></tr></thead>
+                <tbody>
+                    {% for item in history %}
+                        <tr>
+                            <th scope="row"><a class="reserve-link" href="{% url 'procurement-detail' order.order_number item.version_number %}">Версія {{ item.version_number }}</a></th>
+                            <td>{% if item.submitted_at %}{{ item.submitted_at|date:"d.m.Y, H:i" }}{% else %}Чернетка{% endif %}</td>
+                            <td>
+                                {% if item.decision %}
+                                    <span class="badge badge--{{ item.decision.decision }}">{{ item.decision.get_decision_display }}</span>
+                                    <span class="address">{{ item.decision.decided_by.name }} · {{ item.decision.recorded_at|date:"d.m.Y, H:i" }}</span>
+                                    {% if item.decision.comments %}<span class="address">{{ item.decision.comments }}</span>{% endif %}
+                                {% elif item.submitted_at %}
+                                    Очікує рішення
+                                {% else %}
+                                    —
+                                {% endif %}
+                                {% if item.dispatch.supplier_response %}
+                                    <span class="address">{{ item.dispatch.get_supplier_response_display }}{% if item.dispatch.response_note %} · {{ item.dispatch.response_note }}{% endif %}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
 {% endblock %}
 {% block section_return %}

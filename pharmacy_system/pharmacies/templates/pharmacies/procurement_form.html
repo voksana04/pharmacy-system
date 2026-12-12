@@ -34,7 +34,7 @@
                 <h2 id="demand-title">Потреба за заявками</h2>
                 <p>Доступний залишок аптеки враховується один раз, у порядку подання заявок.</p>
             </div>
-            <div class="wide-table">
+            <div class="wide-table" tabindex="0">
                 <table>
                     <thead><tr><th scope="col">Аптека й заявка</th><th scope="col">Препарат</th><th scope="col">Запитано</th><th scope="col">Доступний залишок</th><th scope="col">Потрібно закупити</th></tr></thead>
                     <tbody>
@@ -79,14 +79,16 @@
     {% elif ticket %}
             <section class="medicine" aria-labelledby="estimate-title">
                 <div class="medicine-heading"><h2 id="estimate-title">Позиції замовлення</h2></div>
-                <table>
-                    <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr></thead>
-                    <tbody>
-                        {% for item in estimate %}
-                            <tr><th scope="row">{{ item.medicine }}</th><td>{{ item.quantity }}</td><td class="price">{{ item.medicine.current_price|floatformat:2 }}&nbsp;грн</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="wide-table" tabindex="0">
+                    <table>
+                        <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr></thead>
+                        <tbody>
+                            {% for item in estimate %}
+                                <tr><th scope="row">{{ item.medicine }}</th><td>{{ item.quantity }}</td><td class="price">{{ item.medicine.current_price|floatformat:2 }}&nbsp;грн</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
                 <div class="desk-footer">
                     <form method="post">
                         {% csrf_token %}

@@ -6,7 +6,7 @@
     <div class="reservation-panel">
         <p class="address">{{ medicine.dosage_form }} · {{ medicine.code }}</p>
         <p>Поточна ціна за упаковку <strong>{{ medicine.current_price|floatformat:2 }}&nbsp;грн</strong></p>
-        {% if saved %}<p class="stock" role="status">Ціну оновлено в каталозі.</p>{% endif %}
+        {% if saved %}<p class="notice-success" role="status">Ціну оновлено в каталозі.</p>{% endif %}
         {% if conflict %}
             <p class="pickup-error" role="alert">Ціну вже оновлено після відкриття форми. Звір поточну ціну й підтвердь зміну ще раз.</p>
         {% endif %}

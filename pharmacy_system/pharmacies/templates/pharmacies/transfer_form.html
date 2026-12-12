@@ -10,7 +10,7 @@
         {{ form.ticket.errors }}
         <p class="transfer-destination">Аптека-отримувач <strong>{{ employee.branch.name }}</strong></p>
         {% for field in form.visible_fields %}
-            <div class="login-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+            <div class="login-field">{% include "pharmacies/includes/field.html" with field=field only %}</div>
         {% endfor %}
         <button class="action-button" type="submit">Подати запит</button>
     </form>
