@@ -1,0 +1,42 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Чек {{ receipt.receipt_number }}{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'pharmacist-desk' %}">← До робочого місця фармацевта</a>
+    <h1>Чек {{ receipt.receipt_number }}</h1>
+    <section class="medicine" aria-label="Чек звичайного продажу">
+        <div class="medicine-heading">
+            <h2>{{ receipt.branch.name }}</h2>
+            <p><time datetime="{{ receipt.sold_at|date:'c' }}">{{ receipt.sold_at|date:"d.m.Y, H:i" }}</time></p>
+        </div>
+        <table aria-label="Позиції чека">
+            <thead><tr><th scope="col">Препарат і партія</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr></thead>
+            <tbody>
+                {% for line in lines %}
+                    <tr>
+                        <th scope="row">{{ line.stock.batch.medicine }}<span class="address">Партія {{ line.stock.batch.batch_number }}</span></th>
+                        <td>{{ line.quantity }}</td><td class="price">{{ line.unit_price|floatformat:2 }}&nbsp;грн</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% include "pharmacies/receipt_totals.html" %}
+        {% if prescription %}
+            <div class="desk-footer">
+                <p><strong>Е-рецепт {{ prescription.prescription_number }}</strong></p>
+                {% if redemption_pending %}
+                    <p role="status">Очікує погашення в тестовому eHealth.</p>
+                    <form method="post" action="{% url 'direct-sale-redeem' receipt.receipt_number %}">
+                        {% csrf_token %}
+                        <button class="action-button secondary" type="submit">Повторити погашення</button>
+                    </form>
+                {% else %}
+                    <p role="status">{{ prescription.get_status_display }} у тестовому eHealth.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+    <a class="action-button button-link" href="{% url 'direct-sale' %}">Новий продаж</a>
+{% endblock %}
+{% block section_return %}
+    <a class="action-button secondary button-link" href="{% url 'pharmacist-desk' %}">До робочого місця фармацевта</a>
+{% endblock %}

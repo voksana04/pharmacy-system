@@ -1,0 +1,30 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Бронювання {{ reservation.reservation_number }}{% endblock %}
+{% block content %}
+    {% if medicine %}
+        <a class="back-link" href="{% url 'medicine-search' %}?q={{ medicine.name|urlencode }}">← До результатів пошуку</a>
+    {% else %}
+        <a class="back-link" href="{% url 'medicine-search' %}">← До пошуку ліків</a>
+    {% endif %}
+    <h1>Бронювання</h1>
+    <section class="reservation-panel" aria-label="Дані бронювання">
+        <dl class="reservation-data">
+            <div><dt>Номер бронювання</dt><dd class="reservation-number">{{ reservation.reservation_number }}</dd></div>
+            <div><dt>Строк дії</dt><dd><time datetime="{{ reservation.expires_at|date:'c' }}">{{ reservation.expires_at|date:"d.m.Y, H:i" }}</time></dd></div>
+            <div><dt>Статус</dt><dd>{{ status.label }}</dd></div>
+            <div><dt>Аптека</dt><dd>{{ reservation.branch.name }}<span class="address">{{ reservation.branch.address }}</span></dd></div>
+            {% if medicine %}
+                <div><dt>Препарат</dt><dd>{{ medicine.name }} {{ medicine.strength }} · {{ quantity }} упак.</dd></div>
+            {% endif %}
+        </dl>
+        {% if can_cancel %}
+            <form method="post" action="{% url 'reservation-cancel' ticket %}">
+                {% csrf_token %}
+                <button class="action-button secondary" type="submit">Скасувати бронювання</button>
+            </form>
+        {% endif %}
+    </section>
+{% endblock %}
+{% block section_return %}
+    <a class="action-button secondary button-link" href="{% url 'medicine-search' %}">До пошуку ліків</a>
+{% endblock %}

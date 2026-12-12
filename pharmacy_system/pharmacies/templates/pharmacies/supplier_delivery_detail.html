@@ -1,0 +1,53 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Приймання поставки {{ dispatch.version.order.order_number }}{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'supplier-delivery-list' %}">← До списку поставок</a>
+    <h1>Приймання поставки {{ dispatch.version.order.order_number }}</h1>
+    <p>{{ employee.branch.name }} · версія {{ dispatch.version.version_number }}</p>
+    <section class="medicine" aria-labelledby="supplier-expected-title">
+        <div class="medicine-heading"><h2 id="supplier-expected-title">Кількість для цієї аптеки</h2></div>
+        <div class="wide-table">
+            <table>
+                <thead><tr><th scope="col">Препарат</th><th scope="col">Замовлено, упак.</th><th scope="col">Зараховано, упак.</th><th scope="col">Залишилось прийняти, упак.</th></tr></thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <th scope="row">{{ line.order_line.medicine }}</th>
+                            <td>{{ line.planned }}</td><td>{{ line.received }}</td><td>{{ line.remaining }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% if has_pending or form.errors %}
+        <section class="medicine" aria-labelledby="supplier-receive-title">
+            <div class="medicine-heading"><h2 id="supplier-receive-title">Фактичне надходження</h2></div>
+            <form method="post" class="desk-footer">
+                {% csrf_token %}
+                {{ form.operation_id }}
+                {{ form.operation_id.errors }}
+                {{ form.non_field_errors }}
+                {% for row in form.entry_rows %}
+                    {% if row.line.remaining > 0 or row.quantity.errors or row.batch.errors or row.expiry.errors %}
+                        <fieldset class="delivery-entry">
+                            <legend>{{ row.line.order_line.medicine }}</legend>
+                            <div class="delivery-inputs">
+                                <div class="login-field">{{ row.quantity.label_tag }}{{ row.quantity.errors }}{{ row.quantity }}</div>
+                                <div class="login-field">{{ row.batch.label_tag }}{{ row.batch.errors }}{{ row.batch }}</div>
+                                <div class="login-field">{{ row.expiry.label_tag }}{{ row.expiry.errors }}{{ row.expiry }}</div>
+                            </div>
+                        </fieldset>
+                    {% endif %}
+                {% endfor %}
+                {% if has_pending %}<button class="action-button" type="submit">Підтвердити приймання</button>{% endif %}
+            </form>
+        </section>
+    {% else %}
+        <p class="empty-state">Аптека отримала всі замовлені упаковки.</p>
+    {% endif %}
+    {% include "pharmacies/supplier_receipt_history.html" %}
+{% endblock %}
+{% block section_return %}
+    <a class="action-button secondary button-link" href="{% url 'supplier-delivery-list' %}">До списку поставок</a>
+{% endblock %}

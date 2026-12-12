@@ -1,0 +1,33 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Ціни на ліки{% endblock %}
+{% block content %}
+    <h1>Ціни на ліки</h1>
+    <div class="desk-account">
+        <p><strong>Менеджер мережі</strong><span class="address">{{ employee.name }}</span></p>
+        <form method="post" action="{% url 'pharmacist-logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'price-login' %}">
+            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+        </form>
+    </div>
+    {% if medicines %}
+        <section class="medicine" aria-label="Ціни в каталозі">
+            <table>
+                <thead><tr><th scope="col">Препарат</th><th scope="col">Ціна за упаковку, грн</th></tr></thead>
+                <tbody>
+                    {% for medicine in medicines %}
+                        <tr>
+                            <th scope="row">
+                                <a class="reserve-link" href="{% url 'price-detail' medicine.pk %}">{{ medicine }}</a>
+                                <span class="address">{{ medicine.dosage_form }} · {{ medicine.code }}</span>
+                            </th>
+                            <td class="price">{{ medicine.current_price|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% else %}
+        <p class="empty-state">У каталозі ще немає препаратів.</p>
+    {% endif %}
+{% endblock %}

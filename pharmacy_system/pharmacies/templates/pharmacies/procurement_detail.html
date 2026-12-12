@@ -1,0 +1,165 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Замовлення {{ order.order_number }}{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'procurement-list' %}">← До списку закупівель</a>
+    <h1>Замовлення {{ order.order_number }}</h1>
+    <section class="medicine" aria-labelledby="order-version-title">
+        <div class="medicine-heading">
+            <h2 id="order-version-title">Версія {{ version.version_number }} · {{ status }}</h2>
+            {% if version.submitted_at %}
+                <p>Подано <time datetime="{{ version.submitted_at|date:'c' }}">{{ version.submitted_at|date:"d.m.Y, H:i" }}</time></p>
+            {% else %}
+                <p>Створено <time datetime="{{ version.created_at|date:'c' }}">{{ version.created_at|date:"d.m.Y, H:i" }}</time></p>
+            {% endif %}
+        </div>
+        <table aria-label="Позиції замовлення">
+            <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Планова ціна за упак.</th></tr></thead>
+            <tbody>
+                {% for line in lines %}
+                    <tr>
+                        <th scope="row">
+                            {{ line.medicine }}
+                            {% if line.additional_quantity %}<span class="address">Додатково для {{ line.additional_branch.name }} · {{ line.additional_quantity }} упак.</span>{% endif %}
+                        </th>
+                        <td>{{ line.quantity }}</td><td class="price">{{ line.planned_unit_price|floatformat:2 }}&nbsp;грн</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="desk-footer receipt-total">Планова сума <strong>{{ estimated_total|floatformat:2 }}&nbsp;грн</strong></div>
+        {% if can_submit %}
+            <div class="desk-footer">
+                <form method="post" action="{% url 'procurement-submit' order.order_number version.version_number %}">
+                    {% csrf_token %}
+                    <button class="action-button" type="submit">Подати на погодження</button>
+                </form>
+            </div>
+        {% elif can_revise %}
+            <div class="desk-footer"><a class="action-button button-link" href="{% url 'procurement-revise' order.order_number %}">Доопрацювати замовлення</a></div>
+        {% endif %}
+    </section>
+
+    {% if dispatch_error %}<p class="empty-state pickup-error" role="alert">{{ dispatch_error }}</p>{% endif %}
+    {% if dispatch or can_dispatch %}
+        <section class="medicine" aria-labelledby="dispatch-title">
+            <div class="medicine-heading"><h2 id="dispatch-title">Передавання постачальнику</h2></div>
+            <div class="desk-footer">
+                {% if dispatch %}
+                    <dl class="reservation-data">
+                        <div><dt>Статус передавання</dt><dd>{{ dispatch.get_dispatch_status_display }}</dd></div>
+                        <div><dt>Ключ передачі</dt><dd class="reservation-number">{{ dispatch.dispatch_key }}</dd></div>
+                        {% if dispatch.delivered_at %}
+                            <div><dt>Час підтвердження</dt><dd><time datetime="{{ dispatch.delivered_at|date:'c' }}">{{ dispatch.delivered_at|date:"d.m.Y, H:i:s" }}</time></dd></div>
+                        {% elif dispatch.updated_at %}
+                            <div><dt>Остання зміна</dt><dd><time datetime="{{ dispatch.updated_at|date:'c' }}">{{ dispatch.updated_at|date:"d.m.Y, H:i:s" }}</time></dd></div>
+                        {% endif %}
+                    </dl>
+                    {% if dispatch.delivery_error %}<p class="pickup-error" role="alert">{{ dispatch.delivery_error }}</p>{% endif %}
+                    {% if dispatch.delivered_at or dispatch.supplier_response %}
+                        <dl class="reservation-data supplier-decision">
+                            <div><dt>Рішення постачальника</dt><dd>{% if dispatch.supplier_response %}{{ dispatch.get_supplier_response_display }}{% else %}Очікується відповідь{% endif %}</dd></div>
+                            {% if dispatch.responded_at %}
+                                <div><dt>Час відповіді</dt><dd><time datetime="{{ dispatch.responded_at|date:'c' }}">{{ dispatch.responded_at|date:"d.m.Y, H:i:s" }}</time></dd></div>
+                            {% endif %}
+                            {% if dispatch.response_note %}
+                                <div><dt>{% if dispatch.supplier_response == 'refused' %}Причина відмови{% else %}Примітка постачальника{% endif %}</dt><dd>{{ dispatch.response_note }}</dd></div>
+                            {% endif %}
+                        </dl>
+                        {% if can_manage and not dispatch.supplier_response %}
+                            <a class="reserve-link" href="{{ simulator_url }}#delivery-{{ dispatch.dispatch_key }}" target="_blank" rel="noopener">Відкрити симулятор постачальника</a>
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+                {% if can_dispatch %}
+                    <form method="post" class="dispatch-form" action="{% url 'procurement-dispatch' order.order_number version.version_number %}">
+                        {% csrf_token %}
+                        <button class="action-button" type="submit">{% if dispatch %}Повторити передавання{% else %}Надіслати тестовому постачальнику{% endif %}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% include "pharmacies/supplier_receipt_history.html" %}
+
+    {% if allocations %}
+        <section class="medicine" aria-labelledby="allocations-title">
+            <div class="medicine-heading"><h2 id="allocations-title">Вихідний розрахунок за заявками</h2></div>
+            <div class="wide-table">
+                <table>
+                    <thead><tr><th scope="col">Аптека й заявка</th><th scope="col">Препарат</th><th scope="col">Запитано</th><th scope="col">Залишок для заявки</th><th scope="col">Розраховано</th><th scope="col">Включено</th></tr></thead>
+                    <tbody>
+                        {% for source in allocations %}
+                                <tr>
+                                    <th scope="row">
+                                        {{ source.branch }}
+                                        {% if can_manage %}
+                                            <a class="address" href="{% url 'replenishment-detail' source.request_number %}">{{ source.request_number }}</a>
+                                        {% else %}
+                                            <span class="address">{{ source.request_number }}</span>
+                                        {% endif %}
+                                    </th>
+                                    <td>{{ source.medicine }}{% if source.justification %}<span class="address">{{ source.justification }}</span>{% endif %}</td>
+                                    <td>{{ source.requested }}</td><td>{{ source.available }}</td><td>{{ source.calculated }}</td><td>{{ source.included }}</td>
+                                </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if review_error %}<p class="empty-state pickup-error" role="alert">{{ review_error }}</p>{% endif %}
+    {% if review_form %}
+        <section class="medicine" aria-labelledby="review-title">
+            <div class="medicine-heading"><h2 id="review-title">Рішення щодо версії {{ version.version_number }}</h2></div>
+            <form method="post" class="desk-footer order-review" action="{% url 'procurement-review' order.order_number version.version_number %}">
+                {% csrf_token %}
+                {{ review_form.non_field_errors }}
+                <fieldset class="procurement-choices">
+                    <legend>{{ review_form.decision.label }}</legend>
+                    {{ review_form.decision.errors }}
+                    {{ review_form.decision }}
+                </fieldset>
+                <div class="login-field">
+                    {{ review_form.comments.label_tag }}
+                    {{ review_form.comments }}
+                    <p class="address" id="{{ review_form.comments.id_for_label }}_helptext">{{ review_form.comments.help_text }}</p>
+                </div>
+                <button class="action-button" type="submit">Зберегти рішення</button>
+            </form>
+        </section>
+    {% endif %}
+
+    <section class="medicine" aria-labelledby="version-history-title">
+        <div class="medicine-heading"><h2 id="version-history-title">Історія версій</h2></div>
+        <table>
+            <thead><tr><th scope="col">Версія</th><th scope="col">Час подання</th><th scope="col">Рішення</th></tr></thead>
+            <tbody>
+                {% for item in history %}
+                    <tr>
+                        <th scope="row"><a class="reserve-link" href="{% url 'procurement-detail' order.order_number item.version_number %}">Версія {{ item.version_number }}</a></th>
+                        <td>{% if item.submitted_at %}{{ item.submitted_at|date:"d.m.Y, H:i" }}{% else %}Чернетка{% endif %}</td>
+                        <td>
+                            {% if item.decision %}
+                                {{ item.decision.get_decision_display }}
+                                <span class="address">{{ item.decision.decided_by.name }} · {{ item.decision.recorded_at|date:"d.m.Y, H:i" }}</span>
+                                {% if item.decision.comments %}<span class="address">{{ item.decision.comments }}</span>{% endif %}
+                            {% elif item.submitted_at %}
+                                Очікує рішення
+                            {% else %}
+                                —
+                            {% endif %}
+                            {% if item.dispatch.supplier_response %}
+                                <span class="address">{{ item.dispatch.get_supplier_response_display }}{% if item.dispatch.response_note %} · {{ item.dispatch.response_note }}{% endif %}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}
+{% block section_return %}
+    <a class="action-button secondary button-link" href="{% url 'procurement-list' %}">До списку закупівель</a>
+{% endblock %}

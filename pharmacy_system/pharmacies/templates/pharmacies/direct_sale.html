@@ -1,0 +1,59 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Звичайний продаж{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'pharmacist-desk' %}">← До робочого місця фармацевта</a>
+    <h1>Звичайний продаж</h1>
+    <div class="desk-account"><p><strong>{{ employee.branch.name }}</strong><span class="address">{{ employee.name }}</span></p></div>
+    {% if error %}<p class="empty-state pickup-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" class="search-form" action="{% url 'direct-sale' %}">
+        {% csrf_token %}
+        <div class="form-columns">
+            <div class="login-field">{{ selection.medicine.label_tag }}{{ selection.medicine }}{{ selection.medicine.errors }}</div>
+            <div class="login-field">{{ selection.quantity.label_tag }}{{ selection.quantity }}{{ selection.quantity.errors }}</div>
+        </div>
+        <button class="action-button" type="submit">Розрахувати продаж</button>
+    </form>
+
+    {% if sale %}
+        <section class="medicine" aria-labelledby="sale-preview-title">
+            <div class="medicine-heading"><h2 id="sale-preview-title">Перевірка продажу</h2><p>Доступно {{ sale.available }} упак. у цій аптеці.</p></div>
+            <table aria-label="Позиція продажу">
+                <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">{{ sale.medicine }}</th><td>{{ sale.quantity }}</td>
+                        <td class="price">{{ sale.medicine.current_price|floatformat:2 }}&nbsp;грн</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="desk-footer receipt-total">До сплати <strong>{{ sale.total|floatformat:2 }}&nbsp;грн</strong></div>
+            <form method="post" class="desk-footer" action="{% url 'direct-sale-confirm' %}">
+                {% csrf_token %}
+                {{ confirmation.ticket }}
+                {% if sale.medicine.prescription_required %}
+                    <fieldset class="pickup-loyalty procurement-choices">
+                        <legend>Е-рецепт</legend>
+                        <div class="form-columns">
+                            <div class="login-field">
+                                {{ confirmation.prescription_number.label_tag }}{{ confirmation.prescription_number }}
+                                {{ confirmation.prescription_number.errors }}
+                            </div>
+                            <div class="login-field">
+                                {{ confirmation.redemption_code.label_tag }}{{ confirmation.redemption_code }}
+                                {{ confirmation.redemption_code.errors }}
+                            </div>
+                        </div>
+                    </fieldset>
+                {% endif %}
+                <div class="login-field pickup-loyalty">
+                    {{ confirmation.loyalty_card_number.label_tag }}{{ confirmation.loyalty_card_number }}
+                    <p class="address" id="{{ confirmation.loyalty_card_number.id_for_label }}_helptext">
+                        {{ confirmation.loyalty_card_number.help_text }}
+                    </p>
+                    {{ confirmation.loyalty_card_number.errors }}
+                </div>
+                <button class="action-button" type="submit">Оформити чек</button>
+            </form>
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Тестова платформа онлайн-замовлень</title>
+    <link rel="stylesheet" href="{{ stylesheet }}">
+</head>
+<body>
+<main class="wrapper">
+    <h1>Тестова платформа онлайн-замовлень</h1>
+    {% if result.reservation_number %}
+        <section class="medicine" aria-labelledby="online-result-title">
+            <div class="medicine-heading">
+                <h2 id="online-result-title">{% if created %}Замовлення прийнято{% else %}Замовлення вже зареєстровано{% endif %}</h2>
+            </div>
+            <div class="desk-footer">
+                <dl class="reservation-data">
+                    <div><dt>Номер бронювання</dt><dd class="reservation-number">{{ result.reservation_number }}</dd></div>
+                    <div><dt>Аптека</dt><dd>{{ result.branch_name }}</dd></div>
+                    <div><dt>Статус</dt><dd>{{ result.status_label }}</dd></div>
+                    <div><dt>Строк дії</dt><dd><time datetime="{{ expires_at|date:'c' }}">{{ expires_at|date:"d.m.Y, H:i" }}</time></dd></div>
+                </dl>
+                <a class="reserve-link" href="{{ reservation_url }}">Відкрити бронювання у фармацевта</a>
+            </div>
+        </section>
+    {% elif result.error %}
+        <p class="empty-state pickup-error" role="alert">
+            {{ result.error }}{% if result.medicine_code %} Доступно {{ result.available }} упак.{% endif %}
+        </p>
+    {% endif %}
+
+    <form action="/" method="post" class="search-form medicine online-order-form">
+        <input type="hidden" name="form_token" value="{{ form_token }}">
+        <div class="form-columns">
+            <div class="login-field">
+                {{ form.external_order_number.label_tag }}{{ form.external_order_number }}{{ form.external_order_number.errors }}
+            </div>
+            <div class="login-field">{{ form.branch_code.label_tag }}{{ form.branch_code }}{{ form.branch_code.errors }}</div>
+        </div>
+        <div class="login-field">
+            {{ form.items.label_tag }}{{ form.items }}
+            <p id="{{ form.items.id_for_label }}_helptext" class="address">{{ form.items.help_text }}</p>
+            {{ form.items.errors }}
+        </div>
+        <div class="request-actions">
+            <button class="action-button" type="submit">{% if result.reservation_number %}Надіслати повторно{% else %}Надіслати замовлення{% endif %}</button>
+            {% if result %}<a class="action-button secondary button-link" href="/">Нове замовлення</a>{% endif %}
+        </div>
+    </form>
+</main>
+</body>
+</html>

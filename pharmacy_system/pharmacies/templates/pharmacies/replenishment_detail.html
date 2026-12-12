@@ -1,0 +1,57 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Заявка {{ submitted.request_number }}{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'replenishment-list' %}">← До списку заявок</a>
+    <h1>Заявка {{ submitted.request_number }}</h1>
+    <section class="medicine" aria-label="Дані заявки">
+        <div class="medicine-heading">
+            <h2>{{ submitted.branch.name }}</h2>
+            <p><strong>{{ submitted.get_status_display }}</strong> · {{ submitted.submitted_by.name }}</p>
+            <p>Час подання <time datetime="{{ submitted.submitted_at|date:'c' }}">{{ submitted.submitted_at|date:"d.m.Y, H:i" }}</time></p>
+            <p>Остання зміна <time datetime="{{ submitted.updated_at|date:'c' }}">{{ submitted.updated_at|date:"d.m.Y, H:i" }}</time></p>
+        </div>
+        <table aria-label="Позиції заявки">
+            <thead><tr><th scope="col">Препарат</th><th scope="col">Потрібно, упак.</th></tr></thead>
+            <tbody>
+                {% for line in lines %}
+                    <tr>
+                        <th scope="row">
+                            {{ line.medicine }}
+                            {% if line.justification %}<span class="address">{{ line.justification }}</span>{% endif %}
+                        </th>
+                        <td>{{ line.required_quantity }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if can_clarify %}
+            <div class="desk-footer">
+                <a class="action-button button-link" href="{% url 'replenishment-clarify' submitted.request_number %}">Уточнити заявку</a>
+            </div>
+        {% endif %}
+        {% if can_return %}
+            <div class="desk-footer">
+                <form method="post" action="{% url 'replenishment-return' submitted.request_number %}">
+                    {% csrf_token %}
+                    <button class="action-button secondary" type="submit">Повернути заявку на уточнення</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+    {% if supplier_results %}
+        <section class="medicine" aria-labelledby="replenishment-result-title">
+            <div class="medicine-heading"><h2 id="replenishment-result-title">Результат закупівлі</h2></div>
+            <table>
+                <thead><tr><th scope="col">Замовлення й версія</th><th scope="col">Рішення постачальника</th><th scope="col">Час відповіді</th></tr></thead>
+                <tbody>
+                    {% for result in supplier_results %}
+                        <tr><th scope="row">{{ result.version.order.order_number }} · версія {{ result.version.version_number }}</th><td>{{ result.get_supplier_response_display }}</td><td>{{ result.responded_at|date:"d.m.Y, H:i" }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}
+{% block section_return %}
+    <a class="action-button secondary button-link" href="{% url 'replenishment-list' %}">До списку заявок</a>
+{% endblock %}

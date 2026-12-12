@@ -1,0 +1,22 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}{{ heading|default:"Вхід для фармацевта" }}{% endblock %}
+{% block content %}
+    <h1>{{ heading|default:"Вхід для фармацевта" }}</h1>
+    {% if login_help %}<p class="login-help">{{ login_help }}</p>{% endif %}
+    <form method="post" class="reservation-panel staff-login">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {{ form.non_field_errors }}
+        <div class="login-field">
+            <label for="{{ form.username.id_for_label }}">Логін</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+        <div class="login-field">
+            <label for="{{ form.password.id_for_label }}">Пароль</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+        </div>
+        <button class="action-button" type="submit">Увійти</button>
+    </form>
+{% endblock %}

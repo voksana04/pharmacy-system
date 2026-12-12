@@ -1,0 +1,36 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Переміщення між аптеками{% endblock %}
+{% block content %}
+    <h1>Переміщення між аптеками</h1>
+    <div class="desk-account">
+        <p><strong>{{ employee.branch.name }}</strong><span class="address">{{ employee.name }}</span></p>
+        <form method="post" action="{% url 'pharmacist-logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'transfer-login' %}">
+            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+        </form>
+    </div>
+    {% if can_request %}
+        <a class="action-button button-link" href="{% url 'transfer-create' %}">Подати запит на переміщення</a>
+    {% endif %}
+    {% if transfers %}
+        <section class="medicine" aria-label="Запити на переміщення">
+            <table>
+                <thead><tr><th scope="col">Запит і маршрут</th><th scope="col">Стан</th></tr></thead>
+                <tbody>
+                    {% for transfer in transfers %}
+                        <tr>
+                            <th scope="row">
+                                <a class="reserve-link" href="{% url 'transfer-detail' transfer.transfer_number %}">{{ transfer.transfer_number }}</a>
+                                <span class="address">{{ transfer.source.name }} → {{ transfer.destination.name }}</span>
+                            </th>
+                            <td>{{ transfer.get_status_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% else %}
+        <p class="empty-state">У цій філії поки немає переміщень.</p>
+    {% endif %}
+{% endblock %}

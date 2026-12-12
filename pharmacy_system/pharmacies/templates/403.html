@@ -1,0 +1,13 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Дію обмежено{% endblock %}
+{% block content %}
+    <h1>Дію обмежено</h1>
+    <p>Для цієї дії потрібна відповідна роль або доступ до аптеки, якій належить запис.</p>
+    <div class="transfer-actions">
+        <form method="post" action="{% url 'pharmacist-logout' %}">
+            {% csrf_token %}
+            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+        </form>
+        <a class="action-button button-link" href="{% url 'medicine-search' %}">До пошуку ліків</a>
+    </div>
+{% endblock %}

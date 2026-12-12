@@ -1,0 +1,12 @@
+<div class="request-item revision-item">
+    {{ line.non_field_errors }}
+    <div class="form-columns revision-fields">
+        <div class="login-field" data-revision-medicine>{{ line.medicine.label_tag }}{{ line.medicine }}{{ line.medicine.errors }}</div>
+        <div class="login-field" data-revision-quantity>{{ line.quantity.label_tag }}{{ line.quantity }}{{ line.quantity.errors }}</div>
+    </div>
+    <p class="revision-summary" data-revision-summary role="status" hidden></p>
+    <div class="login-field revision-destination" data-revision-destination>
+        {{ line.additional_branch.label_tag }}{{ line.additional_branch }}{{ line.additional_branch.errors }}
+    </div>
+    <label class="request-delete">{{ line.DELETE }} Вилучити позицію</label>
+</div>

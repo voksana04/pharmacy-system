@@ -1,0 +1,57 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Зведені продажі{% endblock %}
+{% block content %}
+    <h1>Зведені продажі</h1>
+    <div class="desk-account">
+        <p><strong>Менеджер мережі</strong><span class="address">{{ employee.name }}</span></p>
+        <form method="post" action="{% url 'pharmacist-logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'sales-report-login' %}">
+            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+        </form>
+    </div>
+    <form method="get" class="search-form">
+        {{ form.non_field_errors }}
+        <fieldset class="procurement-choices">
+            <legend>Період продажів</legend>
+            <div class="form-columns">
+                <div class="login-field">
+                    {{ form.date_from.label_tag }}{{ form.date_from }}{{ form.date_from.errors }}
+                </div>
+                <div class="login-field">
+                    {{ form.date_to.label_tag }}{{ form.date_to }}{{ form.date_to.errors }}
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="procurement-choices report-branches" aria-describedby="report-branch-help">
+            <legend>{{ form.branches.label }}</legend>
+            <p id="report-branch-help" class="address">{{ form.branches.help_text }}</p>
+            {{ form.branches.errors }}
+            {{ form.branches }}
+        </fieldset>
+        <button class="action-button" type="submit">Показати звіт</button>
+    </form>
+
+    {% if rows %}
+        <section class="medicine" aria-labelledby="sales-by-branch-title">
+            <div class="medicine-heading">
+                <h2 id="sales-by-branch-title">Продажі за аптеками</h2>
+                <p>{{ form.cleaned_data.date_from|date:"d.m.Y" }} — {{ form.cleaned_data.date_to|date:"d.m.Y" }}</p>
+            </div>
+            <div class="wide-table">
+                <table>
+                    <thead><tr><th scope="col">Аптека</th><th scope="col">Кількість продажів (чеків)</th><th scope="col">Виручка, грн</th></tr></thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr><th scope="row">{{ row.branch.name }}</th><td>{{ row.count }}</td><td class="price">{{ row.revenue|floatformat:2 }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="receipt-total">
+                        <tr><th scope="row">Разом</th><td><strong>{{ total_count }}</strong></td><td class="price"><strong>{{ total_revenue|floatformat:2 }}</strong></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% if not total_count %}<p class="empty-state">За вибраний період продажів немає.</p>{% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

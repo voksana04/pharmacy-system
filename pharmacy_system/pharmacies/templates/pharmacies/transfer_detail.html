@@ -1,0 +1,80 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Переміщення {{ transfer.transfer_number }}{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'transfer-list' %}">← До списку переміщень</a>
+    <h1>Переміщення {{ transfer.transfer_number }}</h1>
+    {% if error %}<p class="empty-state pickup-error" role="alert">{{ error }}</p>{% endif %}
+    <section class="medicine" aria-label="Дані переміщення">
+        <div class="medicine-heading">
+            <h2>{{ transfer.get_status_display }}</h2>
+            <p>{{ transfer.source.name }} → {{ transfer.destination.name }}</p>
+        </div>
+        <table aria-label="Позиції переміщення">
+            <thead>
+                <tr>
+                    <th scope="col">Препарат</th>
+                    <th scope="col">Кількість, упак.</th>
+                    {% if awaiting_review %}<th scope="col">Доступно у відправника</th>{% endif %}
+                    {% if transfer.receipt_operation_id %}<th scope="col">Отримано, упак.</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in rows %}
+                    <tr>
+                        <th scope="row">
+                            {{ item.line.medicine }}
+                            {% if item.line.source_stock_id %}<span class="address">Партія {{ item.line.source_stock.batch.batch_number }}</span>{% endif %}
+                        </th>
+                        <td>{{ item.line.requested_quantity }}</td>
+                        {% if awaiting_review %}<td>{{ item.available }}</td>{% endif %}
+                        {% if transfer.receipt_operation_id %}<td>{{ item.line.received_quantity }}</td>{% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if can_review %}
+            <div class="desk-footer">
+                <form method="post" class="transfer-actions" action="{% url 'transfer-review' transfer.transfer_number %}">
+                    {% csrf_token %}
+                    <button class="action-button" type="submit" name="decision" value="approve">Погодити переміщення</button>
+                    <button class="action-button secondary" type="submit" name="decision" value="reject">Відхилити запит</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+    {% if receipt_form %}
+        <form class="reservation-panel transfer-form transfer-receipt" method="post" action="{% url 'transfer-receive' transfer.transfer_number %}">
+            {% csrf_token %}
+            <h2>Приймання за партіями</h2>
+            {{ receipt_form.non_field_errors }}
+            {% for line, batch_field, quantity_field in receipt_form.entries %}
+                <fieldset>
+                    <legend>{{ line.medicine }} · {{ line.source_stock.batch.batch_number }} · {{ line.requested_quantity }} упак.</legend>
+                    <div class="login-field">{{ batch_field.label_tag }}{{ batch_field }}{{ batch_field.errors }}</div>
+                    <div class="login-field">{{ quantity_field.label_tag }}{{ quantity_field }}{{ quantity_field.errors }}</div>
+                </fieldset>
+            {% endfor %}
+            <button class="action-button" type="submit">Підтвердити отримання</button>
+        </form>
+    {% endif %}
+    {% if movements %}
+        <section class="medicine" aria-labelledby="transfer-movement-title">
+            <div class="medicine-heading"><h2 id="transfer-movement-title">Рух запасу</h2></div>
+            <table>
+                <thead><tr><th scope="col">Аптека і партія</th><th scope="col">Зміна, упак.</th><th scope="col">Час</th></tr></thead>
+                <tbody>
+                    {% for movement in movements %}
+                        <tr>
+                            <th scope="row">{{ movement.stock.branch.name }}<span class="address">{{ movement.stock.batch.batch_number }}</span></th>
+                            <td>{% if movement.quantity_change > 0 %}+{% endif %}{{ movement.quantity_change }}</td>
+                            <td>{{ movement.recorded_at|date:"d.m.Y, H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}
+{% block section_return %}
+    <a class="action-button secondary button-link" href="{% url 'transfer-list' %}">До списку переміщень</a>
+{% endblock %}

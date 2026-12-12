@@ -1,0 +1,21 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Бронювання ліків{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'medicine-search' %}?q={{ medicine.name|urlencode }}">← До результатів пошуку</a>
+    <h1>Бронювання ліків</h1>
+    <section class="reservation-panel" aria-labelledby="medicine-title">
+        <h2 id="medicine-title">{{ medicine.name }} {{ medicine.strength }}</h2>
+        <p class="branch-summary"><strong>{{ branch.name }}</strong><span class="address">{{ branch.address }}</span></p>
+        <p>{{ medicine.current_price|floatformat:2 }}&nbsp;грн за упаковку · Доступно {{ available }} упак.</p>
+        <form method="post" class="reservation-form">
+            {% csrf_token %}
+            {{ form.ticket }}
+            {{ form.non_field_errors }}
+            {{ form.ticket.errors }}
+            {{ form.quantity.label_tag }}
+            {{ form.quantity }}
+            {{ form.quantity.errors }}
+            <button class="action-button" type="submit">Підтвердити бронювання</button>
+        </form>
+    </section>
+{% endblock %}

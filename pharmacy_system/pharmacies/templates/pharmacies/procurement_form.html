@@ -1,0 +1,105 @@
+{% extends "pharmacies/base.html" %}
+{% load static %}
+{% block title %}{% if order %}Доопрацювання замовлення{% else %}Нове консолідоване замовлення{% endif %}{% endblock %}
+{% block content %}
+    <nav class="page-links" aria-label="Повернення до закупівель">
+        <a class="back-link" href="{% url 'procurement-list' %}">← До списку закупівель</a>
+        {% if previous %}
+            <a class="back-link" href="{% url 'procurement-detail' order.order_number previous.version_number %}">До замовлення {{ order.order_number }}</a>
+        {% endif %}
+    </nav>
+    <h1>{% if order %}Доопрацювання {{ order.order_number }}{% else %}Нове консолідоване замовлення{% endif %}</h1>
+    {% if previous %}
+        {% if previous.decision.comments %}<p class="empty-state">{{ previous.decision.comments }}</p>{% endif %}
+        {% if previous.dispatch.response_note %}<p class="empty-state">{{ previous.dispatch.response_note }}</p>{% endif %}
+    {% endif %}
+    {% if error %}<p class="empty-state pickup-error" role="alert">{{ error }}</p>{% endif %}
+    {% if has_requests or order %}
+        <form method="post" class="reservation-panel">
+            {% csrf_token %}
+            <fieldset class="procurement-choices">
+                <legend>Заявки філій</legend>
+                {{ selection.requests.errors }}
+                {{ selection.requests }}
+            </fieldset>
+            <button class="action-button" type="submit" name="action" value="preview">Розрахувати потребу</button>
+        </form>
+    {% else %}
+        <p class="empty-state">Немає заявок, доступних для розрахунку.</p>
+    {% endif %}
+
+    {% if demand %}
+        <section class="medicine" aria-labelledby="demand-title">
+            <div class="medicine-heading">
+                <h2 id="demand-title">Потреба за заявками</h2>
+                <p>Доступний залишок аптеки враховується один раз, у порядку подання заявок.</p>
+            </div>
+            <div class="wide-table">
+                <table>
+                    <thead><tr><th scope="col">Аптека й заявка</th><th scope="col">Препарат</th><th scope="col">Запитано</th><th scope="col">Доступний залишок</th><th scope="col">Потрібно закупити</th></tr></thead>
+                    <tbody>
+                        {% for entry in demand %}
+                            <tr>
+                                <th scope="row">{{ entry.source.request.branch.name }}<a class="address" href="{% url 'replenishment-detail' entry.source.request.request_number %}">{{ entry.source.request.request_number }}</a></th>
+                                <td>{{ entry.source.medicine }}</td><td>{{ entry.source.required_quantity }}</td><td>{{ entry.available }}</td><td>{{ entry.quantity }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+    {% if revision %}
+        <section class="medicine" aria-labelledby="revision-title">
+            <div class="medicine-heading">
+                <h2 id="revision-title">Позиції нової версії</h2>
+                <p>Кількість у межах розрахунку розподіляється за заявками. Для додаткових упаковок або нового препарату обери аптеку-отримувача.</p>
+            </div>
+            <form method="post" class="desk-footer">
+                {% csrf_token %}
+                <input type="hidden" name="ticket" value="{{ ticket }}">
+                {{ revision.management_form }}
+                {{ revision.non_form_errors }}
+                <div id="request-items">
+                    {% for line in revision %}
+                        {% include "pharmacies/procurement_revision_line.html" %}
+                    {% endfor %}
+                </div>
+                <template id="empty-request-item">
+                    {% include "pharmacies/procurement_revision_line.html" with line=revision.empty_form %}
+                </template>
+                <div class="request-actions">
+                    <button class="action-button secondary" id="add-request-item" type="button" hidden>Додати препарат</button>
+                    <button class="action-button" type="submit" name="action" value="save">Зберегти нову версію</button>
+                </div>
+            </form>
+        </section>
+        {{ revision_demand|json_script:"revision-demand" }}
+        <script src="{% static 'pharmacies/replenishment.js' %}" defer></script>
+    {% elif ticket %}
+            <section class="medicine" aria-labelledby="estimate-title">
+                <div class="medicine-heading"><h2 id="estimate-title">Позиції замовлення</h2></div>
+                <table>
+                    <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr></thead>
+                    <tbody>
+                        {% for item in estimate %}
+                            <tr><th scope="row">{{ item.medicine }}</th><td>{{ item.quantity }}</td><td class="price">{{ item.medicine.current_price|floatformat:2 }}&nbsp;грн</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="desk-footer">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="ticket" value="{{ ticket }}">
+                        <button class="action-button" type="submit" name="action" value="save">Зберегти чернетку</button>
+                    </form>
+                </div>
+            </section>
+    {% elif demand %}
+        <p class="empty-state">Доступних запасів достатньо для вибраних заявок.</p>
+    {% endif %}
+{% endblock %}
+{% block section_return %}
+    {% if previous %}<a class="action-button secondary button-link" href="{% url 'procurement-detail' order.order_number previous.version_number %}">До замовлення</a>{% endif %}
+    <a class="action-button secondary button-link" href="{% url 'procurement-list' %}">До списку закупівель</a>
+{% endblock %}

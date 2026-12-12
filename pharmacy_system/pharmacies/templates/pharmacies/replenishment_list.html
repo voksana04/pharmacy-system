@@ -1,0 +1,41 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Заявки на поповнення{% endblock %}
+{% block content %}
+    <h1>Заявки на поповнення</h1>
+    <div class="desk-account">
+        <p>
+            <strong>{% if employee.branch_id %}{{ employee.branch.name }}{% else %}Центральний офіс{% endif %}</strong>
+            <span class="address">{{ employee.name }}</span>
+        </p>
+        <form method="post" action="{% url 'pharmacist-logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'replenishment-login' %}">
+            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+        </form>
+    </div>
+    {% if can_submit %}
+        <a class="action-button button-link" href="{% url 'replenishment-create' %}">Подати заявку на поповнення</a>
+        <a class="action-button secondary button-link" href="{% url 'supplier-delivery-list' %}">Поставки від постачальника</a>
+    {% endif %}
+    {% if replenishment_requests %}
+        <section class="medicine" aria-label="Подані заявки">
+            <table>
+                <thead><tr><th scope="col">Заявка й аптека</th><th scope="col">Стан</th><th scope="col">Остання зміна</th></tr></thead>
+                <tbody>
+                    {% for item in replenishment_requests %}
+                        <tr>
+                            <th scope="row">
+                                <a class="reserve-link" href="{% url 'replenishment-detail' item.request_number %}">{{ item.request_number }}</a>
+                                <span class="address">{{ item.branch.name }}</span>
+                            </th>
+                            <td>{{ item.get_status_display }}</td>
+                            <td><time datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"d.m.Y, H:i" }}</time></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% else %}
+        <p class="empty-state">Заявок на поповнення ще немає.</p>
+    {% endif %}
+{% endblock %}

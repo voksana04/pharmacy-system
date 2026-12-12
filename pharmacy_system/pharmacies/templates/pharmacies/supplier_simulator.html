@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Симулятор постачальника</title>
+    <style>
+        :root { font-family: "Segoe UI", system-ui, sans-serif; color: #142c27; background: #f3f7f5; line-height: 1.5; }
+        * { box-sizing: border-box; }
+        main { width: min(100% - 1.5rem, 54rem); margin: 2rem auto 4rem; }
+        h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); }
+        article, .notice { padding: 1.2rem; margin: 1rem 0; border: 1px solid #d5e1db; border-radius: 0.8rem; background: #fff; }
+        article:target { border-color: #21634e; }
+        h2 { margin: 0 0 0.25rem; font-size: 1.2rem; overflow-wrap: anywhere; }
+        .metadata { margin-top: 0; color: #506258; }
+        .notice { color: #9b2823; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.45rem 0.2rem; text-align: left; border-bottom: 1px solid #d5e1db; }
+        fieldset { display: grid; gap: 0.35rem; margin: 1rem 0; padding: 0; border: 0; }
+        legend { font-weight: 650; margin-bottom: 0.4rem; }
+        textarea { display: block; width: 100%; margin-top: 0.35rem; padding: 0.55rem; font: inherit; border: 1px solid #829b90; border-radius: 0.4rem; }
+        button { margin-top: 0.85rem; padding: 0.55rem 0.85rem; font: inherit; font-weight: 650; color: #fff; background: #21634e; border: 0; border-radius: 0.45rem; cursor: pointer; }
+        :focus-visible { outline: 2px solid #137457; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Симулятор постачальника</h1>
+        {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+        {% for order in orders %}
+            <article id="delivery-{{ order.key }}" aria-labelledby="title-{{ order.key }}">
+                <h2 id="title-{{ order.key }}">{{ order.waybill.order_number }} · версія {{ order.waybill.version_number }}</h2>
+                <p class="metadata">Ключ передачі {{ order.key }}</p>
+                <table>
+                    <thead><tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th></tr></thead>
+                    <tbody>{% for line in order.waybill.lines %}<tr><th scope="row">{{ line.name }}</th><td>{{ line.quantity }}</td></tr>{% endfor %}</tbody>
+                </table>
+                {% if order.response %}
+                    <p><strong>{% if order.response == 'accepted' %}Прийнято{% else %}Відмовлено{% endif %}</strong>{% if order.reason %} · {{ order.reason }}{% endif %}</p>
+                {% endif %}
+                {% if order.reported %}
+                    <p>Відповідь зафіксовано в аптечній системі.</p>
+                {% else %}
+                    <form method="post" action="/responses/">
+                        <input type="hidden" name="form_token" value="{{ form_token }}">
+                        <input type="hidden" name="dispatch_key" value="{{ order.key }}">
+                        {% if order.response %}
+                            <button type="submit">Повторити передавання відповіді</button>
+                        {% else %}
+                            <fieldset>
+                                <legend>Рішення постачальника</legend>
+                                <label><input type="radio" name="response" value="accepted" required> Прийняти замовлення</label>
+                                <label><input type="radio" name="response" value="refused" required> Відмовити</label>
+                            </fieldset>
+                            <label for="reason-{{ order.key }}">Причина відмови</label>
+                            <textarea id="reason-{{ order.key }}" name="reason" rows="2"></textarea>
+                            <button type="submit">Надіслати відповідь</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p>Отриманих накладних поки немає.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

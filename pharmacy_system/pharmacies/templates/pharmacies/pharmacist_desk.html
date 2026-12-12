@@ -1,0 +1,120 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Робоче місце фармацевта{% endblock %}
+{% block content %}
+    <h1>Робоче місце фармацевта</h1>
+    <div class="desk-account">
+        <p><strong>{{ employee.branch.name }}</strong><span class="address">{{ employee.name }}</span></p>
+        <form method="post" action="{% url 'pharmacist-logout' %}">
+            {% csrf_token %}
+            <button class="action-button secondary" type="submit">Вийти</button>
+        </form>
+    </div>
+    <p><a class="action-button button-link" href="{% url 'direct-sale' %}">Новий продаж</a></p>
+    <form class="search-form" method="get" action="{% url 'pharmacist-desk' %}" role="search">
+        <label for="reservation-search">Номер бронювання</label>
+        <div class="search-controls">
+            <input type="search" id="reservation-search" name="number" value="{{ number }}" required>
+            <button type="submit">Знайти бронювання</button>
+        </div>
+    </form>
+
+    {% if error %}<p class="empty-state pickup-error" role="alert">{{ error }}</p>{% endif %}
+    {% if reservation %}
+        <section class="medicine" aria-labelledby="desk-reservation-title">
+            <div class="medicine-heading">
+                <h2 id="desk-reservation-title">Бронювання {{ reservation.reservation_number }}</h2>
+                <p>{{ status.label }} · Строк дії до {{ reservation.expires_at|date:"d.m.Y, H:i" }}</p>
+                {% if reservation.external_order_number %}<p>Онлайн-замовлення {{ reservation.external_order_number }}</p>{% endif %}
+                {% if receipt %}
+                    <h3 class="receipt-heading">Чек {{ receipt.receipt_number }}</h3>
+                    <p>{{ receipt.sold_at|date:"d.m.Y, H:i" }}</p>
+                {% endif %}
+            </div>
+            <table aria-label="{% if receipt %}Позиції чека{% else %}Позиції бронювання{% endif %}">
+                <thead>
+                    <tr><th scope="col">Препарат</th><th scope="col">Кількість, упак.</th><th scope="col">Ціна за упак.</th></tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <th scope="row">
+                                {{ line.stock.batch.medicine }}
+                                <span class="address">Партія {{ line.stock.batch.batch_number }}</span>
+                            </th>
+                            <td>{{ line.quantity }}</td>
+                            <td class="price">{% if receipt %}{{ line.unit_price|floatformat:2 }}{% else %}{{ line.quoted_unit_price|floatformat:2 }}{% endif %}&nbsp;грн</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if prescription %}
+                <div class="desk-footer">
+                    <p><strong>Е-рецепт {{ prescription.prescription_number }}</strong></p>
+                    {% if redemption_pending %}
+                        <p role="status">Очікує погашення в тестовому eHealth.</p>
+                        <form method="post" action="{% url 'pharmacist-issue' reservation.reservation_number %}">
+                            {% csrf_token %}
+                            <button class="action-button secondary" type="submit">Повторити погашення</button>
+                        </form>
+                    {% else %}
+                        <p role="status">{{ prescription.get_status_display }} у тестовому eHealth.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+            {% if prescription_form %}
+                <form method="post" class="desk-footer" aria-label="Перевірка е-рецепта" action="{% url 'pharmacist-verify-prescription' reservation.reservation_number %}">
+                    {% csrf_token %}
+                    <div class="form-columns">
+                        <div class="login-field">
+                            {{ prescription_form.prescription_number.label_tag }}
+                            {{ prescription_form.prescription_number }}
+                            {{ prescription_form.prescription_number.errors }}
+                        </div>
+                        <div class="login-field">
+                            {{ prescription_form.redemption_code.label_tag }}
+                            {{ prescription_form.redemption_code }}
+                            {{ prescription_form.redemption_code.errors }}
+                        </div>
+                    </div>
+                    <button class="action-button secondary verify-prescription-button" type="submit">Перевірити е-рецепт</button>
+                </form>
+            {% endif %}
+            {% if receipt %}
+                {% include "pharmacies/receipt_totals.html" %}
+            {% elif can_prepare or can_issue %}
+                <div class="desk-footer">
+                    <form method="post" action="{% if can_prepare %}{% url 'pharmacist-prepare' reservation.reservation_number %}{% else %}{% url 'pharmacist-issue' reservation.reservation_number %}{% endif %}">
+                        {% csrf_token %}
+                        {% if can_prepare %}
+                            <button class="action-button" type="submit">Позначити готовим до видачі</button>
+                        {% else %}
+                            <div class="login-field pickup-loyalty">
+                                {{ pickup_form.loyalty_card_number.label_tag }}
+                                {{ pickup_form.loyalty_card_number }}
+                                <p class="address" id="{{ pickup_form.loyalty_card_number.id_for_label }}_helptext">
+                                    {{ pickup_form.loyalty_card_number.help_text }}
+                                </p>
+                                {{ pickup_form.loyalty_card_number.errors }}
+                            </div>
+                            <button class="action-button" type="submit">Видати та оформити чек</button>
+                        {% endif %}
+                    </form>
+                </div>
+            {% endif %}
+        </section>
+    {% elif number %}
+        <p class="empty-state" role="status">Бронювання з таким номером у цій аптеці не знайдено.</p>
+    {% elif open_reservations %}
+        <section class="medicine" aria-labelledby="open-reservations-title">
+            <div class="medicine-heading"><h2 id="open-reservations-title">Чинні бронювання</h2></div>
+            <ul class="open-reservations">
+                {% for item in open_reservations %}
+                    <li>
+                        <a class="reserve-link" href="{% url 'pharmacist-desk' %}?number={{ item.reservation_number|urlencode }}">{{ item.reservation_number }}</a>
+                        <span>{{ item.get_status_display }} · до {{ item.expires_at|date:"d.m.Y, H:i" }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}

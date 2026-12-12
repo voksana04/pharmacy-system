@@ -1,0 +1,26 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Ціна препарату {{ medicine }}{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'price-list' %}">← До цін на ліки</a>
+    <h1>{{ medicine }}</h1>
+    <div class="reservation-panel">
+        <p class="address">{{ medicine.dosage_form }} · {{ medicine.code }}</p>
+        <p>Поточна ціна за упаковку <strong>{{ medicine.current_price|floatformat:2 }}&nbsp;грн</strong></p>
+        {% if saved %}<p class="stock" role="status">Ціну оновлено в каталозі.</p>{% endif %}
+        {% if conflict %}
+            <p class="pickup-error" role="alert">Ціну вже оновлено після відкриття форми. Звір поточну ціну й підтвердь зміну ще раз.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.previous_price }}
+            {{ form.previous_price.errors }}
+            <div class="login-field">
+                {{ form.price.label_tag }}
+                {{ form.price }}
+                <p class="address" id="{{ form.price.id_for_label }}_helptext">{{ form.price.help_text }}</p>
+                {{ form.price.errors }}
+            </div>
+            <button class="action-button" type="submit">Зберегти ціну</button>
+        </form>
+    </div>
+{% endblock %}

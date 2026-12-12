@@ -1,0 +1,8 @@
+<div class="desk-footer receipt-total">Разом <strong>{{ receipt.total_amount|floatformat:2 }}&nbsp;грн</strong></div>
+{% if receipt.loyalty_card %}
+    <dl class="desk-footer reservation-data">
+        <div><dt>Картка лояльності</dt><dd>{{ receipt.loyalty_card.card_number }}</dd></div>
+        <div><dt>Нараховано бонусів</dt><dd>{{ receipt.loyalty_points_earned }}</dd></div>
+        <div><dt>Поточний баланс</dt><dd>{{ receipt.loyalty_card.points_balance }} бонусів</dd></div>
+    </dl>
+{% endif %}

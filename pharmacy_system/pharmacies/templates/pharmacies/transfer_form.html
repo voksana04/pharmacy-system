@@ -1,0 +1,17 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Запит на переміщення{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'transfer-list' %}">← До переміщень</a>
+    <h1>Запит на переміщення</h1>
+    <form method="post" class="reservation-panel transfer-form">
+        {% csrf_token %}
+        {{ form.ticket }}
+        {{ form.non_field_errors }}
+        {{ form.ticket.errors }}
+        <p class="transfer-destination">Аптека-отримувач <strong>{{ employee.branch.name }}</strong></p>
+        {% for field in form.visible_fields %}
+            <div class="login-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <button class="action-button" type="submit">Подати запит</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} — Аптечна мережа Львова</title>
+    <link rel="stylesheet" href="{% static 'pharmacies/search.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrapper site-nav">
+            <a class="brand" href="{% url 'medicine-search' %}">Аптечна мережа Львова</a>
+            <nav class="site-links" aria-label="Розділи системи">
+                <a class="staff-link search-nav-link" href="{% url 'medicine-search' %}">Пошук ліків</a>
+                <a class="staff-link" href="{% url 'pharmacist-desk' %}">Робоче місце фармацевта</a>
+                <a class="staff-link" href="{% url 'transfer-list' %}">Переміщення</a>
+                <a class="staff-link" href="{% url 'replenishment-list' %}">Поповнення запасів</a>
+                <a class="staff-link" href="{% url 'procurement-list' %}">Закупівлі</a>
+                <a class="staff-link" href="{% url 'sales-report' %}">Зведені продажі</a>
+                <a class="staff-link" href="{% url 'price-list' %}">Ціни</a>
+                <a class="staff-link" href="{% url 'redistribution' %}">Перерозподіл</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrapper">
+        {% block content %}{% endblock %}
+        <div class="section-return">{% block section_return %}{% endblock %}</div>
+    </main>
+</body>
+</html>

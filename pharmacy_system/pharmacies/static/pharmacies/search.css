@@ -1,0 +1,248 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+    color: #142c27;
+    background: #f3f7f5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.wrapper {
+    width: min(100% - 2rem, 54rem);
+    margin-inline: auto;
+}
+
+.site-header {
+    padding-block: 1.15rem 0.8rem;
+    color: #fff;
+    background: #144a3c;
+}
+
+.brand {
+    display: inline-block;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.brand:hover { text-decoration: underline; }
+.site-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin: 0.35rem -0.35rem 0;
+    padding: 0.35rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #80b5a4 transparent;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+.staff-link { flex: none; color: #d4f3e8; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.search-nav-link { color: #fff; font-weight: 700; }
+.staff-link:focus-visible { outline-color: #b3eed8; }
+main { padding-block: clamp(1.6rem, 5vw, 3.5rem); }
+h1 { margin: 0 0 1.3rem; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; }
+
+.search-form,
+.medicine,
+.empty-state {
+    border: 1px solid #d5e1db;
+    border-radius: 0.85rem;
+    background: #fff;
+}
+
+.search-form,
+.medicine-heading,
+.empty-state { padding: clamp(0.9rem, 3vw, 1.4rem); }
+
+.search-form label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-weight: 650;
+}
+
+.search-controls { display: flex; gap: 0.65rem; }
+
+.search-controls input,
+.search-controls button {
+    min-height: 2.8rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.5rem;
+    font: inherit;
+}
+
+.search-controls input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #829b90;
+    color: inherit;
+    background: #fff;
+}
+
+.search-controls input::placeholder { color: #54685f; }
+
+.search-controls button {
+    padding-inline: 1.25rem;
+    border: 1px solid #21634e;
+    background: #21634e;
+    color: #fff;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.search-controls button:hover { background: #144a3c; }
+:focus-visible { outline: 2px solid #137457; outline-offset: 3px; }
+.brand:focus-visible { outline-color: #b3eed8; }
+
+.medicine,
+.empty-state { margin-top: 1.25rem; }
+.medicine-heading h2 { margin: 0; font-size: 1.35rem; }
+.medicine-heading p { margin: 0.2rem 0 0; color: #52665e; }
+.medicine .empty-state { margin: 0; border: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+thead { background: #edf4f0; }
+th, td { padding: 0.8rem clamp(0.55rem, 3vw, 1.4rem); text-align: left; }
+thead th { font-size: 0.88rem; }
+th:first-child { width: 58%; }
+tbody tr + tr { border-top: 1px solid #d5e1db; }
+.address { display: block; color: #52665e; font-size: 0.88rem; font-weight: 400; }
+.price { white-space: nowrap; }
+.stock { color: #17664e; font-weight: 700; }
+.stock-empty { color: #52665e; }
+
+.reserve-link,
+.back-link {
+    display: inline-block;
+    color: #21634e;
+    font-weight: 650;
+    text-underline-offset: 0.18em;
+}
+
+.reserve-link { margin-top: 0.35rem; font-size: 0.92rem; }
+.back-link { margin-bottom: 0.85rem; }
+.page-links, .section-return { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; }
+.section-return { margin-top: 1.4rem; }
+.section-return:empty { display: none; }
+.section-return .action-button { margin: 0; }
+
+.reservation-panel {
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border: 1px solid #d5e1db;
+    border-radius: 0.85rem;
+    background: #fff;
+    max-width: 38rem;
+}
+
+.reservation-panel h2 { margin: 0; font-size: 1.35rem; }
+.branch-summary { margin-bottom: 0.5rem; }
+.reservation-form label { display: block; margin-bottom: 0.35rem; font-weight: 650; }
+.reservation-form input[type="number"] {
+    width: 8rem;
+    min-height: 2.8rem;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid #829b90;
+    border-radius: 0.5rem;
+    color: inherit;
+    font: inherit;
+}
+
+.action-button {
+    display: block;
+    min-height: 2.8rem;
+    margin-top: 1rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid #21634e;
+    border-radius: 0.5rem;
+    background: #21634e;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.action-button:hover { background: #144a3c; }
+.action-button.secondary { background: #fff; color: #21634e; }
+.action-button.secondary:hover { background: #edf4f0; }
+.errorlist { padding-left: 1.2rem; color: #9b2823; }
+.reservation-data { display: grid; gap: 0.9rem; margin: 0; }
+.reservation-data dt { color: #52665e; font-size: 0.92rem; }
+.reservation-data dd { margin: 0.1rem 0 0; font-weight: 650; }
+.reservation-number { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.staff-login { max-width: 28rem; }
+.login-help { max-width: 38rem; }
+.login-field + .login-field { margin-top: 0.8rem; }
+.login-field label { display: block; margin-bottom: 0.35rem; font-weight: 650; }
+.login-field input, .login-field select, .transfer-form select {
+    width: 100%; min-height: 2.8rem; padding: 0.55rem 0.85rem;
+    border: 1px solid #829b90; border-radius: 0.5rem; color: inherit; background: #fff; font: inherit;
+}
+.desk-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.desk-account p, .desk-account .action-button, .desk-footer .action-button { margin: 0; }
+.desk-footer .verify-prescription-button { margin-top: 1rem; }
+.pickup-loyalty { max-width: 25rem; margin-bottom: 0.85rem; }
+.pickup-loyalty .address { margin: 0.25rem 0 0; }
+.desk-footer, .open-reservations { padding: 1rem clamp(0.9rem, 3vw, 1.4rem); }
+.open-reservations { list-style: none; margin: 0; padding-top: 0; }
+.open-reservations li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; align-items: baseline; }
+.open-reservations li + li { margin-top: 0.55rem; }
+.pickup-error { border-color: #efc4c0; color: #9b2823; }
+.receipt-heading { margin: 1rem 0 0; }
+.receipt-total { border-top: 1px solid #d5e1db; }
+.receipt-total strong { margin-left: 0.45rem; }
+
+.button-link { display: inline-flex; align-items: center; text-decoration: none; }
+.transfer-destination { margin-top: 0; }
+.transfer-destination strong { display: block; }
+.transfer-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.transfer-receipt { margin-top: 1.25rem; }
+.transfer-receipt fieldset { margin: 1rem 0 0; padding: 0.8rem; border: 1px solid #d5e1db; border-radius: 0.5rem; }
+
+.request-item { padding-block: 0.9rem; border-top: 1px solid #d5e1db; }
+.request-delete { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.65rem; }
+.request-delete input { width: 1rem; height: 1rem; }
+.request-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.request-actions [hidden] { display: none; }
+.revision-item .revision-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); align-items: start; }
+.revision-summary { margin: 0.55rem 0 0; color: #52665e; font-size: 0.92rem; }
+.revision-destination { max-width: 25rem; margin-top: 0.75rem; }
+
+.procurement-choices { margin: 0; padding: 0; border: 0; }
+.procurement-choices legend { margin-bottom: 0.45rem; font-weight: 650; }
+.procurement-choices label { display: inline-flex; align-items: center; gap: 0.45rem; padding-block: 0.25rem; }
+.wide-table { overflow-x: auto; }
+.wide-table th:first-child { width: auto; }
+
+.order-review .login-field { max-width: 39rem; margin-block: 1rem; }
+.order-review textarea, .online-order-form textarea {
+    width: 100%; padding: 0.55rem 0.85rem; resize: vertical;
+    border: 1px solid #829b90; border-radius: 0.5rem; color: inherit; background: #fff; font: inherit;
+}
+.order-review .address { margin: 0.25rem 0 0; }
+.online-order-form .form-columns + .login-field { margin-top: 0.8rem; }
+.online-order-form .address { margin: 0.25rem 0 0; }
+.delivery-entry { margin: 0 0 1rem; padding: 0.65rem 0.85rem 0.85rem; border: 1px solid #dbe4e1; border-radius: 0.5rem; }
+.delivery-entry legend { font-weight: 650; }
+.delivery-inputs, .form-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.8rem; }
+.delivery-inputs .login-field, .form-columns .login-field { margin: 0; }
+.report-branches { margin-top: 1rem; }
+.report-branches .address { margin: 0 0 0.35rem; }
+.report-branches input { margin-inline: 0 0.35rem; }
+.reservation-data + .dispatch-form { margin-top: 1rem; }
+.supplier-decision { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #d5e1db; }
+
+@media (max-width: 34rem) {
+    .wrapper { width: min(100% - 1.25rem, 54rem); }
+    .search-controls { flex-wrap: wrap; }
+    .search-controls input { flex-basis: 100%; }
+    .search-controls button { width: 100%; }
+    .revision-item .revision-fields { grid-template-columns: minmax(0, 1fr); }
+    tbody th { font-size: 0.93rem; }
+    .price, .stock { font-size: 0.9rem; }
+}

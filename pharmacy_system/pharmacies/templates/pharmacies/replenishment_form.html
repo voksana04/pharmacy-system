@@ -1,0 +1,28 @@
+{% extends "pharmacies/base.html" %}
+{% load static %}
+{% block title %}{% if existing %}Уточнення заявки{% else %}Нова заявка на поповнення{% endif %}{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'replenishment-list' %}">← До заявок</a>
+    <h1>{% if existing %}Уточнення заявки {{ existing.request_number }}{% else %}Нова заявка на поповнення{% endif %}</h1>
+    <form method="post" class="reservation-panel transfer-form">
+        {% csrf_token %}
+        {{ submission.ticket }}
+        {{ submission.errors }}
+        <p class="transfer-destination">Аптека <strong>{{ employee.branch.name }}</strong></p>
+        {{ lines.management_form }}
+        {{ lines.non_form_errors }}
+        <div id="request-items">
+            {% for line in lines %}
+                {% include "pharmacies/replenishment_line_form.html" with line=line %}
+            {% endfor %}
+        </div>
+        <template id="empty-request-item">
+            {% include "pharmacies/replenishment_line_form.html" with line=lines.empty_form %}
+        </template>
+        <div class="request-actions">
+            <button class="action-button secondary" id="add-request-item" type="button" hidden>Додати препарат</button>
+            <button class="action-button" type="submit">{% if existing %}Подати повторно{% else %}Подати заявку{% endif %}</button>
+        </div>
+    </form>
+    <script src="{% static 'pharmacies/replenishment.js' %}" defer></script>
+{% endblock %}

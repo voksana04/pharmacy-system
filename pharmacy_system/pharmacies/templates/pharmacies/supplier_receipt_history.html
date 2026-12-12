@@ -1,0 +1,26 @@
+{% if receipts %}
+    <section class="medicine" aria-labelledby="supplier-receipts-title">
+        <div class="medicine-heading"><h2 id="supplier-receipts-title">Історія приймань</h2></div>
+        <div class="wide-table">
+            <table>
+                <thead><tr><th scope="col">Аптека й час</th><th scope="col">Препарат</th><th scope="col">Партія</th><th scope="col">Строк придатності</th><th scope="col">Зараховано, упак.</th></tr></thead>
+                {% for receipt in receipts %}
+                    <tbody id="receipt-{{ receipt.pk }}">
+                        {% for item in receipt.lines.all %}
+                            <tr>
+                                <th scope="row">
+                                    {{ receipt.branch.name }}
+                                    <span class="address"><time datetime="{{ receipt.received_at|date:'c' }}">{{ receipt.received_at|date:"d.m.Y, H:i" }}</time> · {{ receipt.received_by.name }}</span>
+                                </th>
+                                <td>{{ item.order_line.medicine }}</td>
+                                <td>{{ item.stock.batch.batch_number }}</td>
+                                <td><time datetime="{{ item.stock.batch.expiry_date|date:'Y-m-d' }}">{{ item.stock.batch.expiry_date|date:"d.m.Y" }}</time></td>
+                                <td>{{ item.received_quantity }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                {% endfor %}
+            </table>
+        </div>
+    </section>
+{% endif %}

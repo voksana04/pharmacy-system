@@ -1,0 +1,37 @@
+{% extends "pharmacies/base.html" %}
+{% block title %}Закупівлі{% endblock %}
+{% block content %}
+    <h1>Закупівлі</h1>
+    <div class="desk-account">
+        <p><strong>Центральний офіс</strong><span class="address">{{ employee.name }}</span></p>
+        <form method="post" action="{% url 'pharmacist-logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'procurement-login' %}">
+            <button class="action-button secondary" type="submit">Змінити обліковий запис</button>
+        </form>
+    </div>
+    {% if can_create %}
+        <div class="request-actions">
+            <a class="action-button button-link" href="{% url 'procurement-create' %}">Сформувати замовлення</a>
+            <a class="action-button button-link secondary" href="{% url 'replenishment-list' %}">Заявки філій</a>
+        </div>
+    {% endif %}
+    {% if rows %}
+        <section class="medicine" aria-label="Консолідовані замовлення">
+            <table>
+                <thead><tr><th scope="col">Замовлення</th><th scope="col">Версія</th><th scope="col">Стан</th></tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <th scope="row"><a class="reserve-link" href="{% url 'procurement-detail' row.order.order_number row.version.version_number %}">{{ row.order.order_number }}</a></th>
+                            <td>{{ row.version.version_number }}</td>
+                            <td>{{ row.status }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% else %}
+        <p class="empty-state">{% if can_create %}Замовлень поки немає.{% else %}Поданих замовлень поки немає.{% endif %}</p>
+    {% endif %}
+{% endblock %}

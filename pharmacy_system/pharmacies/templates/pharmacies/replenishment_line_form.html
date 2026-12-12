@@ -1,0 +1,7 @@
+<div class="request-item">
+    {{ line.non_field_errors }}
+    <div class="login-field">{{ line.medicine.label_tag }}{{ line.medicine }}{{ line.medicine.errors }}</div>
+    <div class="login-field">{{ line.required_quantity.label_tag }}{{ line.required_quantity }}{{ line.required_quantity.errors }}</div>
+    <div class="login-field">{{ line.justification.label_tag }}{{ line.justification }}{{ line.justification.errors }}</div>
+    <label class="request-delete">{{ line.DELETE }} Вилучити позицію</label>
+</div>
